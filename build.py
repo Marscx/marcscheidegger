@@ -757,6 +757,42 @@ WERKZEUGE = [
      "Noten schreiben im Browser – mit Noteflight.", "Zu Noteflight"),
 ]
 
+# ---------------------------------------------------------------- Instagram
+# Die neusten Beiträge von @marscx aus instagram.json (schreibt instagram.py, Anleitung
+# in INSTAGRAM.md). Die Bilder liegen in img/insta/ auf dieser Website – beim Anschauen
+# geht nichts an Instagram, erst ein Klick öffnet den Beitrag dort.
+# Ohne instagram.json (noch kein Zugang eingerichtet) fehlt der Abschnitt einfach.
+def instagram():
+    import json
+    pfad = os.path.join(OUT, "instagram.json")
+    if not os.path.exists(pfad):
+        return ""
+    with open(pfad, encoding="utf-8") as f:
+        beitraege = [b for b in json.load(f) if os.path.exists(os.path.join(OUT, b["bild"]))]
+    if not beitraege:
+        return ""
+    kacheln = "\n".join(
+        f"""                    <a class="insta-kachel" href="{E(b['link'])}" target="_blank" rel="noopener" title="{E(b['text'][:120] or 'Beitrag auf Instagram')}">"""
+        f"""<img src="{E(b['bild'])}" alt="{E(b['text'][:120] or 'Instagram-Beitrag')}" loading="lazy" width="640" height="640">"""
+        f"""{'<span class="insta-video" aria-label="Video">▶</span>' if b.get('typ') == 'VIDEO' else ''}</a>"""
+        for b in beitraege)
+    return f"""
+        <!-- ===== INSTAGRAM: neuste Beiträge (instagram.py → instagram.json) ===== -->
+        <section class="section">
+            <div class="wrap">
+                <div class="section-head">
+                    <span class="kicker">Instagram</span>
+                    <h2>Aus meinem Alltag</h2>
+                    <p>Neues von Bühne, Studio und Unterricht – ein Klick öffnet den Beitrag auf Instagram.</p>
+                </div>
+                <div class="insta-raster">
+{kacheln}
+                </div>
+                <div class="btns"><a class="btn ghost" href="https://www.instagram.com/marscx/" target="_blank" rel="noopener">@marscx auf Instagram ↗</a></div>
+            </div>
+        </section>
+"""
+
 home = f"""        <!-- ===== SEITENKOPF: grosses Bühnenfoto, Name, Kurzbeschreibung ===== -->
         <!-- Bühnenfoto bildschirmfüllend im Hintergrund, darüber dunkle Verläufe für die Lesbarkeit;
              Text unten links, Schild "Live mit" unten rechts (nur auf grossen Bildschirmen) -->
@@ -810,7 +846,7 @@ home = f"""        <!-- ===== SEITENKOPF: grosses Bühnenfoto, Name, Kurzbeschre
                 <div class="btns"><a class="btn ghost" href="projekte.html#konzerte">Alle Konzerte</a></div>
             </div>
         </section>
-
+{instagram()}
         <!-- ===== ÜBER MICH: Porträt links, Text rechts ("split" = zwei Spalten) ===== -->
         <section class="section">
             <div class="wrap split">
@@ -1085,6 +1121,7 @@ datenschutz = """        <!-- ===== DATENSCHUTZERKLÄRUNG ===== -->
                 <h2>Videos</h2>
                 <p>Videos und Hörproben von YouTube, SRF und Apple Music sind so eingebunden, dass beim Besuch der Seite keine Daten an diese Anbieter gehen. Erst wenn du auf ein Video oder eine Hörprobe klickst, wird der Player des Anbieters geladen (YouTube im erweiterten Datenschutzmodus, youtube-nocookie.com). Dabei erhält der Anbieter deine IP-Adresse und es gelten seine Datenschutzbestimmungen.</p>
                 <h2>Externe Links</h2>
+                <p>Die Instagram-Bilder auf der Startseite (sofern angezeigt) sind Kopien meiner eigenen Beiträge und werden von diesem Server ausgeliefert. Beim Anschauen werden keine Daten an Instagram übertragen; erst ein Klick auf ein Bild öffnet den Beitrag auf Instagram.</p>
                 <p>Links zu anderen Websites (z.&nbsp;B. Instagram, YouTube, Moodle, Noteflight) führen zu Angeboten mit eigenen Datenschutzbestimmungen. Beim Anklicken verlässt du diese Website.</p>
                 <h2>Deine Rechte</h2>
                 <p>Du kannst jederzeit Auskunft über deine gespeicherten Daten verlangen sowie deren Berichtigung oder Löschung beantragen. Es gilt das Schweizer Datenschutzgesetz (DSG).</p>
