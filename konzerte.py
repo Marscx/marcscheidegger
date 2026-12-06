@@ -72,13 +72,13 @@ def julian_von_fluee():
                 if not text:
                     continue
                 k = termine[-1]
-                z = re.fullmatch(r"(\d{1,2}):(\d\d)\s*Uhr", text)
+                z = re.fullmatch(r"(?:ca\.?\s*)?(\d{1,2})[:.](\d\d)\s*Uhr", text, re.I)   # auch "Ca. 20:00 Uhr"
                 if z:
                     k["zeit"] = f"{int(z.group(1)):02d}:{z.group(2)}"
                 elif re.search(r"tickets|infos|informationen", text, re.I) and href:
                     k["link"] = href.group(1)            # Ticket-Link hat Vorrang
-                elif re.match(r"vorverkauf", text, re.I):
-                    continue
+                elif re.match(r"vorverkauf|bei freien plätzen|türöffnung", text, re.I):
+                    continue                             # Hinweise, kein Ort
                 else:
                     k["_zeilen"].append(text)
                     if href and not k["link"]:
