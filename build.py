@@ -747,9 +747,12 @@ def tool_card(k, name, url, text, thema, h="h3"):
     nr = f"{[t[0] for t in TOOLS].index(k) + 1:02d}"
     return karte(nr, thema, name, url, text, "Zu den Kursen" if k == "moodle" else "Tool öffnen", h)
 
-# Weitere Werkzeuge auf der Lernen-Seite (Anleitungen, Noteflight) (Nummern laufen nach den Übe-Tools weiter).
+# Weitere Werkzeuge auf der Lernen-Seite (Kadenz-Blatt, Anleitungen, Noteflight) (Nummern laufen nach den Übe-Tools weiter).
 # (Thema, Name, Link, Text, Linktext)
 WERKZEUGE = [
+    ("Kadenzen", "Kadenz-Blatt", "https://caged.marcscheidegger.ch/kadenz.html",
+     "Kadenzen mit Stufen eingeben und in jeder Tonart erhalten: als Arbeitsblatt mit Griffbildern, als MusicXML mit Arpeggios oder als Playalong in iReal Pro.",
+     "Kadenz-Blatt öffnen"),
     ("Anleitungen", "Digitale Werkzeuge", "https://digi.marcscheidegger.ch/",
      "Anleitungen zu digitalen Werkzeugen wie Noteflight, Moises oder DaVinci Resolve – Schritt für Schritt.",
      "Zu den Anleitungen"),
@@ -945,7 +948,7 @@ lernen = f"""        <!-- ===== SEITENKOPF: Text links, Porträt rechts ===== --
                 <div class="section-head">
                     <span class="kicker">Werkzeuge</span>
                     <h2>Online Musik machen</h2>
-                    <p>Anleitungen zu digitalen Werkzeugen und Noten schreiben im Browser.</p>
+                    <p>Kadenzen als Arbeitsblatt und Playalong, Anleitungen zu digitalen Werkzeugen und Noten schreiben im Browser.</p>
                 </div>
                 <div class="grid two">
 {chr(10).join(karte(f"{len(TOOLS) + i + 1:02d}", *w) for i, w in enumerate(WERKZEUGE))}
