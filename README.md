@@ -3,6 +3,10 @@
 Website von Marc Scheidegger – reines HTML/CSS/JS, ohne CMS und ohne Abhängigkeiten.
 Ersetzt die bisherige WordPress-Seite.
 
+## Code verstehen
+
+Wie die Dateien zusammenspielen und in welcher Reihenfolge man sie liest, steht in [AUFBAU.md](AUFBAU.md).
+
 ## Aufbau
 
 | Datei | Inhalt |

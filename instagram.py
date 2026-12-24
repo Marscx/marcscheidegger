@@ -48,12 +48,15 @@ def token_lesen():
         return text, None
 
 
+# Token samt heutigem Datum speichern (Token = Zugangsschlüssel).
 def token_schreiben(token):
     with open(TOKEN_DATEI, "w", encoding="utf-8") as f:
         json.dump({"token": token, "erneuert": datetime.date.today().isoformat()}, f)
     os.chmod(TOKEN_DATEI, 0o600)            # nur für dich lesbar
 
 
+# Eine Anfrage an die Instagram-Schnittstelle stellen (Adresse plus Parameter)
+# und die Antwort als Python-Daten zurückgeben.
 def abrufen(pfad, **param):
     url = f"{API}/{pfad}?{urllib.parse.urlencode(param)}"
     try:
@@ -81,6 +84,7 @@ def token_erneuern(token, erneuert):
     return token
 
 
+# Ein Bild herunterladen und mit dem Mac-Programm «sips» auf höchstens 640 Pixel verkleinern.
 def bild_laden(url, ziel):
     with urllib.request.urlopen(url, timeout=60) as r, open(ziel, "wb") as f:
         f.write(r.read())
@@ -89,6 +93,8 @@ def bild_laden(url, ziel):
                    check=True, capture_output=True)
 
 
+# Ablauf: Token lesen und erneuern → neuste Beiträge holen → Bilder speichern → instagram.json
+# schreiben. «ANZAHL * 2» holt Reserve, falls ein Beitrag kein Bild hat.
 def main():
     token, erneuert = token_lesen()
     token = token_erneuern(token, erneuert)

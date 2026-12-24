@@ -9,8 +9,12 @@
 // Alles passiert nur im Browser; die Mappe wird hier absichtlich NICHT gemerkt
 // (gemeinsam genutzte Geräte, z. B. das Unterrichts-iPad).
 
+// Erst starten, wenn die Seite geladen ist. «Mappe» (mappe.js) und «Gespraech» (gespraech.js)
+// sind dann bereits da und werden hier benutzt.
 document.addEventListener('DOMContentLoaded', () => {
+    // $('#name') findet das Element mit id="name" (eigene Abkürzung, keine fremde Bibliothek).
     const $ = (sel) => document.querySelector(sel);
+    // el() baut ein Element mit CSS-Klasse und reinem Text (wie in gespraech.js).
     const el = (tag, cls, text) => {
         const e = document.createElement(tag);
         if (cls) e.className = cls;
@@ -22,9 +26,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const AKKORDE = ['C', 'A', 'G', 'E', 'F', 'D', 'Am', 'Em', 'Dm', 'C7', 'A7', 'G7', 'E7', 'D7', 'B7', 'Am7', 'Em7', 'Dm7', 'Bm7'];
     const TOOL_NAMEN = { uebetimer: 'Übe-Timer', wuerfel: 'Würfel', gespraech: 'Schülergespräch' };
 
+    // Die geöffnete Mappe (null = keine). Sie liegt nur im Arbeitsspeicher.
     let mappe = null;
 
     // ---------- Zeit und Datum ----------
+    // Sekunden → lesbarer Text wie «1 h 05 min», «3 min 20 s» oder «45 s».
     function dauer(sec) {
         sec = Math.max(0, Math.round(sec || 0));
         const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
@@ -32,6 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (m) return s ? `${m} min ${s} s` : `${m} min`;
         return `${s} s`;
     }
+    // Schweizer Schreibweise: Datum lang, Datum kurz (Tag.Monat) und Uhrzeit.
     const tag = (d) => new Date(d).toLocaleDateString('de-CH', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
     const tagKurz = (d) => new Date(d).toLocaleDateString('de-CH', { day: 'numeric', month: 'numeric' });
     const uhr = (d) => new Date(d).toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
@@ -44,11 +51,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ---------- Übe-Timer ----------
+    // Zeigt das Journal: vier Kennzahlen, Säulen der letzten 8 Wochen und alle Sessions.
     function timerZeigen(t) {
         const journal = Array.isArray(t && t.journal) ? t.journal.filter((e) => e && e.start) : [];
         $('#blockTimer').hidden = false;
         const geuebt = (e) => (e.uebungen || []).reduce((s, u) => s + (u.geuebt || 0), 0);
         const total = journal.reduce((s, e) => s + geuebt(e), 0);
+        // Zeitpunkt vor 7 Tagen. 864e5 = 86 400 000 Millisekunden = ein Tag.
         const vor7 = Date.now() - 7 * 864e5;
         const woche = journal.filter((e) => new Date(e.start) >= vor7).reduce((s, e) => s + geuebt(e), 0);
 
@@ -117,6 +126,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ---------- Würfel ----------
+    // Zeigt den Lernstand: Kennzahlen, ein Kästchen pro Akkord (✓, ✗ oder nicht geübt)
+    // und die letzten 20 Antworten.
     function wuerfelZeigen(t) {
         const lern = (t && t.lernstand) || {};
         const verlauf = Array.isArray(t && t.verlauf) ? t.verlauf : [];
@@ -160,6 +171,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ---------- Übeplan bearbeiten ----------
+    // Eine Zeile des Übeplans: Thema, Minuten, Knopf zum Entfernen.
     function planZeile(thema, minuten) {
         const li = el('li', 'plan-zeile');
         const t = el('input'); t.type = 'text'; t.className = 'thema'; t.maxLength = 80; t.value = thema || '';
@@ -171,6 +183,7 @@ document.addEventListener('DOMContentLoaded', () => {
         li.append(t, m, el('span', 'einheit', 'min'), weg);
         return li;
     }
+    // Den gespeicherten Plan anzeigen; ohne Plan eine leere Zeile.
     function planZeigen(t) {
         const ol = $('#planZeilen');
         ol.textContent = '';
@@ -184,6 +197,8 @@ document.addEventListener('DOMContentLoaded', () => {
         $('#planZeilen').append(z);
         z.querySelector('.thema').focus();
     });
+    // Die Felder auslesen und als Plan in die Mappe schreiben
+    // (Minuten × 60 = Sekunden, so erwartet es der Übe-Timer).
     $('#planUebernehmen').addEventListener('click', () => {
         if (!mappe) return;
         const plan = [...document.querySelectorAll('#planZeilen .plan-zeile')].map((z) => ({
@@ -199,9 +214,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ---------- Mappe öffnen, anzeigen, weitergeben ----------
+    // Überschrift mit Namen, falls einer eingetragen ist.
     function titelZeigen() {
         $('#mappeTitel').textContent = mappe.name ? `Übemappe von ${mappe.name}` : 'Übemappe';
     }
+    // Nach dem Öffnen alle Abschnitte füllen. Teile, die in der Mappe fehlen, bleiben versteckt.
     function anzeigen() {
         $('#mappeInhalt').hidden = false;
         titelZeigen();
@@ -220,8 +237,10 @@ document.addEventListener('DOMContentLoaded', () => {
         $('#mappeInhalt').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
+    // Datei ausgewählt: mappe.js liest und prüft sie. then = «wenn fertig», catch = «bei Fehler».
     $('#mappeDatei').addEventListener('change', (e) => {
         const datei = e.target.files[0];
+        // Auswahl leeren, damit dieselbe Datei nochmals gewählt werden kann.
         e.target.value = '';
         if (!datei) return;
         Mappe.oeffnen(datei).then((m) => {
@@ -231,6 +250,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }).catch((err) => { $('#mappeMeldung').textContent = err.message; });
     });
 
+    // Kann das Gerät Dateien teilen (iPad, Handy), heisst der Knopf «teilen», sonst «speichern».
     const teilen = Mappe.kannTeilen();
     const knopf = $('#mappeWeitergeben');
     knopf.textContent = teilen ? '↗ Mappe teilen' : '⬇ Mappe speichern';
@@ -250,6 +270,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ---------- Mappe als Textdatei (lesbar, z. B. für Mail oder Notizen) ----------
     function mappeText() {
         const z = [];
+        // strich() und titel() schreiben Überschriften, unterstrichen mit = bzw. -.
         const strich = (t) => { z.push(t, '='.repeat(t.length), ''); };
         const titel = (t) => { z.push(t, '-'.repeat(t.length)); };
         strich(mappe.name ? `ÜBEMAPPE VON ${mappe.name.toUpperCase()}` : 'ÜBEMAPPE');
@@ -309,6 +330,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         return z.join('\n');
     }
+    // Textdatei herunterladen: Inhalt als «Blob» (Datei im Arbeitsspeicher), unsichtbaren Link
+    // anklicken, wieder aufräumen. '\ufeff' am Anfang hilft Windows, die Umlaute richtig zu lesen.
     $('#mappeText').addEventListener('click', () => {
         if (!mappe) return;
         const name = Mappe.dateiname(mappe).replace(/\.json$/, '.txt');

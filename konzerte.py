@@ -31,18 +31,23 @@ MONATE = {m: i + 1 for i, m in enumerate(
      "september", "oktober", "november", "dezember"])}
 
 
+# Holt eine Internetseite als Text. User-Agent = Name, mit dem sich das Skript beim Server
+# vorstellt; nach 30 Sekunden wird abgebrochen.
 def laden(url):
     req = urllib.request.Request(url, headers={"User-Agent": AGENT})
     with urllib.request.urlopen(req, timeout=30) as r:
         return r.read().decode("utf-8", "replace")
 
 
+# Wendet die Korrekturen von oben auf einen Ortsnamen an.
 def korrigieren(text):
     for alt, neu in KORREKTUREN.items():
         text = text.replace(alt, neu)
     return text.replace(" - ", " – ")          # Bindestrich mit Leerzeichen → Gedankenstrich
 
 
+# Macht aus einem Stück HTML reinen Text: Tags <…> entfernen, Zeichen wie &amp; zurückwandeln,
+# mehrfache Leerzeichen und Zeilenumbrüche zusammenfassen.
 def text_von(s):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", s))).strip()
 
@@ -59,6 +64,8 @@ def julian_von_fluee():
             jahr = int(t)
             continue
         if tag == "h4":
+            # z. B. «Samstag, 5. Dezember»: Tag und Monatsname herauslesen. Das Jahr stammt von der
+            # letzten Jahres-Überschrift. (re.fullmatch = passt der ganze Text zum Muster?)
             m = re.fullmatch(r"\w+,\s*(\d{1,2})\.\s*([A-Za-zäÄ]+)", t)
             if jahr and m and m.group(2).lower() in MONATE:
                 termine.append({"datum": datetime.date(jahr, MONATE[m.group(2).lower()], int(m.group(1))).isoformat(),
@@ -87,10 +94,13 @@ def julian_von_fluee():
             k["ort"] = korrigieren(", ".join(k.pop("_zeilen")))
     for k in termine:
         k.pop("_zeilen", None)
+    # Termine ohne Ort weglassen.
     return [k for k in termine if k["ort"]]
 
 
 # ---------------------------------------------------------------- Mala Oreen
+# Einfacher als oben: Optune liefert die Daten schon geordnet (JSON, ein Textformat für Daten).
+# Sie werden nur in die eigenen Feldnamen übertragen.
 def mala_oreen():
     daten = json.loads(laden("https://api-calendar.optune.me/v4/artist/events/Mala-Oreen"))
     termine = []
@@ -108,6 +118,8 @@ def mala_oreen():
 
 
 # ---------------------------------------------------------------- Zusammenführen
+# Beide Quellen nacheinander abfragen und konzerte.json neu schreiben. try/except = bei einem
+# Fehler nicht abbrechen, sondern die bisherigen Termine dieser Band behalten.
 def main():
     alt = []
     if os.path.exists(DATEI):

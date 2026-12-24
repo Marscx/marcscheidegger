@@ -16,7 +16,7 @@ Durchlauf verloren. Immer hier ändern und dann im Terminal ausführen:
     python3 build.py
 
 Weitere Dateien:
-    css/site.css   Aussehen (Farben, Abstände, Layout)
+    css/site.css   Aussehen – wird aus src/site.tailwind.css erzeugt, nie direkt ändern
     js/site.js     Kleine Funktionen im Browser (Handy-Menü, Konzerte, Videos, Hörproben)
     .htaccess      Regeln für den Webserver (Weiterleitungen, HTTPS, Sperren)
     img/           Bilder
@@ -35,6 +35,9 @@ Was du am häufigsten änderst:
     neue Hörprobe          → Liste TRACKS
     Texte einer Seite      → Abschnitt der jeweiligen Seite weiter unten
 """
+# Lesehilfe: def = eine Funktion (ein Rezept) festlegen · f"…{x}…" setzt den Wert von x in den
+# Text ein · """…""" = Text über mehrere Zeilen · [… for … in …] = aus einer Liste eine neue bauen.
+# Die vier Bibliotheken kommen mit Python mit, installieren muss man nichts.
 import html, os, re, subprocess
 
 # =============================================================================
@@ -118,6 +121,7 @@ def page(fname, title, desc, body, current=None, skripte=()):
     if fname == "index.html":
         logo_platte = ' data-jukebox aria-controls="jukebox" title="Plattenspieler: Jukebox öffnen"'
         jukebox_box = jukebox()
+    # Menüpunkte als HTML-Liste; der aktuelle bekommt die Markierung CUR.
     navlis = "\n".join(
         f'                <li><a href="{h}"{CUR if h == (current or fname) else ""}>{t}</a></li>'
         for h, t in NAV)
@@ -182,6 +186,7 @@ def page(fname, title, desc, body, current=None, skripte=()):
 </body>
 </html>
 """
+    # Fertige Seite speichern (eine bestehende Datei wird überschrieben).
     with open(os.path.join(OUT, fname), "w") as f:
         f.write(doc)
 
@@ -429,6 +434,7 @@ def jukebox():
     teile = []
     for slug in kuenstler:
         name = namen.get(slug, slug)
+        # Songs sortieren: neustes Jahr zuerst (darum das Minus), innerhalb des Jahres nach Album.
         songs = sorted(alle[slug], key=lambda t: (-int(t[3]), t[2]))
         hinweis = (f"""\n                <p class="jb-hinweis">{E(JUKEBOX_LIVE_HINWEIS)}</p>"""
                    if slug in JUKEBOX_LIVE else "")
@@ -488,6 +494,7 @@ def facts(fs):
 
 def project_row(p):
     """Grosse Darstellung für aktuelle Bands: Bild links, Text rechts, Videos darunter."""
+    # Die 8 Felder des Eintrags einzeln benennen; «_» = hier nicht gebraucht (die Gruppe).
     slug, name, img, years, lineup, fs, links, _ = p
     btn = ("\n                        <div class=\"btns\">" + "".join(
         f'<a class="btn ghost" href="{u}">{E(t)} ↗</a>' for u, t in links) + "</div>") if links else ""
@@ -538,6 +545,8 @@ KONZERTE_VON_HAND = [
 ]
 # Vergangene Konzerte musst du nicht löschen: site.js blendet sie im Browser
 # automatisch aus. Die Startseite zeigt die nächsten 5, die Projekte-Seite alle.
+# Führt konzerte.json und die Einträge von Hand zusammen. Pro (Datum, Band) gibt es nur einen
+# Termin, der Eintrag von Hand überschreibt den automatischen. Sortiert nach Datum und Zeit.
 def konzerte_laden():
     import json
     liste = {}
@@ -575,7 +584,7 @@ def konzerte(limit=None):
 # =============================================================================
 # Jede Seite ist ein Text mit HTML-Abschnitten (<section>). Die {…} in geschweiften
 # Klammern werden beim Erzeugen durch die Bausteine von oben ersetzt.
-# Häufige CSS-Klassen (Aussehen in site.css):
+# Häufige CSS-Klassen (Aussehen in src/site.tailwind.css):
 #   hero          grosser Seitenkopf (mit Bild; "small" = niedriger, "plain" = ohne Bild)
 #   section       normaler Abschnitt; "alt" = leicht anderer Hintergrund zur Abwechslung
 #   wrap          begrenzt die Breite und zentriert den Inhalt
@@ -659,6 +668,8 @@ by_year = {}
 for p in P:
     for y, t in p[5]:
         start = int(y[:4])
+        # Steht nach einem Gedankenstrich ein Endjahr oder «heute»?
+        # (re.search sucht ein Muster, \d{4} = vier Ziffern)
         m = re.search(r"–\s*(\d{4}|heute)", y)
         suffix = f" (bis {m.group(1)})" if m else ""
         by_year.setdefault(start, []).append((p[0], p[1], t + suffix))
@@ -1159,7 +1170,7 @@ page("404.html", "Seite nicht gefunden", "Diese Seite gibt es nicht.", """      
 """, current="-")
 
 # Die 404-Seite kann unter jeder Adresse erscheinen (z. B. /alt/seite). Damit CSS und
-# Bilder trotzdem gefunden werden, bekommen ihre Links ein "/" davor (= ab Hauptordner). ausgeliefert: Links absolut machen
+# Bilder trotzdem gefunden werden, bekommen ihre Links ein "/" davor (= ab Hauptordner).
 p404 = os.path.join(OUT, "404.html")
 with open(p404) as f:
     t = re.sub(r'(href|src)="(css|js|favicon|index|img)', r'\1="/\2', f.read())

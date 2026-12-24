@@ -15,7 +15,12 @@
 // Die Kriterien stammen aus Marcs Vorlage «Schülergespräch». Neue Kriterien unten in
 // KATALOG ergänzen – bestehende IDs nie umbenennen, sonst passen alte Mappen nicht mehr.
 
+// Alles steckt in einer Funktion, die sofort ausgeführt wird: (() => { … })(). Von aussen
+// sichtbar ist nur, was ganz unten bei «return» steht. «const» = ein Name, dem nichts Neues
+// zugewiesen wird; «(x) => …» = kurze Schreibweise für eine Funktion.
 const Gespraech = (() => {
+    // Der Fragebogen als Liste: Gruppe → Thema → Kriterien. Jedes Kriterium ist ein Paar
+    // ['kennung', 'Text']; unter der Kennung werden die Sterne in der Mappe gespeichert.
     const KATALOG = [
         { gruppe: 'Linke Hand', themen: [
             { id: 'akkordspiel', name: 'Akkordspiel', kriterien: [['minis', 'Die Minis'], ['akkorde1', 'Die Akkorde der 1. Lage'], ['barre', 'Barré Akkorde'], ['daumengriff', 'Daumengriff'], ['akkordeFinden', 'Akkorde selber finden']] },
@@ -36,43 +41,58 @@ const Gespraech = (() => {
             { id: 'motivation', name: 'Motivation', kriterien: [['motivation', 'Motivation']] },
         ] },
     ];
+    // Zwei flache Listen aus dem Katalog: alle Themen und alle Kriterien
+    // (flatMap = je Eintrag eine Liste bilden und alle aneinanderhängen).
     const THEMEN = KATALOG.flatMap((g) => g.themen);
     const KRITERIEN = THEMEN.flatMap((t) => t.kriterien.map(([id, name]) => ({ id, name, thema: t })));
+    // Die drei Stern-Spalten: [Kennung, kurze Beschriftung, lange Beschriftung].
     const REIHEN = [
         ['sus', 'Kann ich', 'So gut kann ich es (Schüler/in)'],
         ['wichtig', 'Wichtig', 'So wichtig ist es mir (Schüler/in)'],
         ['lp', 'Lehrperson', 'Einschätzung der Lehrperson'],
     ];
+    // Die 19 Akkorde der 1. Lage, in derselben Reihenfolge wie im Würfel.
     const AKKORDE = ['C', 'A', 'G', 'E', 'F', 'D', 'Am', 'Em', 'Dm', 'C7', 'A7', 'G7', 'E7', 'D7', 'B7', 'Am7', 'Em7', 'Dm7', 'Bm7'];
 
     // ---------- Hilfen ----------
+    // el() baut ein HTML-Element: Art (z. B. 'div'), CSS-Klasse und Text. textContent setzt reinen
+    // Text, darum kann aus einer Mappe-Datei kein fremder Code in die Seite gelangen.
     const el = (tag, cls, text) => {
         const e = document.createElement(tag);
         if (cls) e.className = cls;
         if (text !== undefined) e.textContent = text;
         return e;
     };
+    // Datum lesbar machen (Schweizer Schreibweise).
     const tag = (d) => new Date(d).toLocaleDateString('de-CH', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    // Zahl → Sterne als Text, z. B. 3 → ★★★☆☆ (0 = «–»).
     const sterne = (n) => (n ? '★'.repeat(n) + '☆'.repeat(5 - n) : '–');
+    // Sekunden → «1 h 05 min» bzw. «12 min».
     function dauer(sec) {
         sec = Math.max(0, Math.round(sec || 0));
         const h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
         return h ? `${h} h ${String(m).padStart(2, '0')} min` : `${m} min`;
     }
+    // Heutiges Datum als «JJJJ-MM-TT», nach der Uhr dieses Geräts.
     const heute = () => {
         const d = new Date();
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     };
 
     // ---------- Schuljahr: 1. August bis 31. Juli ----------
+    // Zu welchem Schuljahr gehört ein Datum? Ab August beginnt das neue (August hat die Nummer 7,
+    // weil ab 0 gezählt wird). Ergebnis z. B. «2026/27».
     function schuljahrVon(d) {
         const x = new Date(d), y = x.getMonth() >= 7 ? x.getFullYear() : x.getFullYear() - 1;
         return `${y}/${String(y + 1).slice(2)}`;
     }
+    // Erster Tag des Schuljahres und erster Tag des nächsten (1. August bis 1. August).
     function schuljahrGrenzen(sj) {
         const y = parseInt(sj, 10);
         return { von: new Date(y, 7, 1), bis: new Date(y + 1, 7, 1) };
     }
+    // Alle Schuljahre, für die es Einträge gibt (plus das laufende), das neuste zuerst.
+    // Ein «Set» ist eine Liste ohne Doppelte.
     function schuljahre(mappe) {
         const s = new Set([schuljahrVon(new Date())]);
         const t = mappe.tools.uebetimer, w = mappe.tools.wuerfel, g = mappe.tools.gespraech;
@@ -88,12 +108,15 @@ const Gespraech = (() => {
         const imJahr = (d) => { const x = new Date(d); return x >= von && x < bis; };
         const t = mappe.tools.uebetimer, w = mappe.tools.wuerfel;
         const journal = ((t && t.journal) || []).filter((e) => e && e.start && imJahr(e.start));
+        // geuebt(e): geübte Sekunden einer Session. reduce = eine Liste zu einem Wert zusammenzählen.
         const geuebt = (e) => (e.uebungen || []).reduce((s, u) => s + (u.geuebt || 0), 0);
         const monate = new Array(12).fill(0);          // August … Juli
         const wochen = new Set(), themen = {};
         for (const e of journal) {
             const d = new Date(e.start);
+            // Monatsnummer so verschieben, dass August an Stelle 0 steht (% = Rest einer Division).
             monate[(d.getMonth() + 5) % 12] += geuebt(e);
+            // Den Montag dieser Woche suchen; so zählt jede Woche nur einmal («Wochen mit Üben»).
             const mo = new Date(d); mo.setHours(0, 0, 0, 0); mo.setDate(mo.getDate() - ((mo.getDay() + 6) % 7));
             wochen.add(mo.getTime());
             for (const u of e.uebungen || []) {
@@ -122,7 +145,9 @@ const Gespraech = (() => {
     }
 
     // ---------- Jahres-Dashboard ----------
+    // Welches Schuljahr gerade angezeigt wird (bleibt beim Neuzeichnen erhalten).
     let gewaehltesJahr = null;
+    // Zeichnet «Schuljahr im Überblick» neu: Auswahl, Kacheln, Säulen pro Monat, häufigste Themen.
     function jahrZeigen(mappe, box) {
         box.textContent = '';
         const jahre = schuljahre(mappe);
@@ -151,6 +176,7 @@ const Gespraech = (() => {
 
         // Übezeit pro Monat
         const MONATE = ['Aug', 'Sep', 'Okt', 'Nov', 'Dez', 'Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul'];
+        // Der stärkste Monat bekommt die volle Säulenhöhe (100 %), die anderen im Verhältnis dazu.
         const max = Math.max(1, ...k.monate);
         const saeulen = el('div', 'mappe-wochen jahr-monate');
         saeulen.setAttribute('aria-label', 'Übezeit pro Monat');
@@ -176,11 +202,13 @@ const Gespraech = (() => {
     }
 
     // ---------- Gespräch: Daten ----------
+    // Holt den Gesprächs-Teil aus der Mappe und legt ihn an, falls er noch fehlt.
     function teil(mappe) {
         const t = Mappe.teil(mappe, 'gespraech', () => ({ version: 1, gespraeche: [] }));
         if (!Array.isArray(t.gespraeche)) t.gespraeche = [];
         return t;
     }
+    // Hängt ein leeres Gespräch an. Spieljahr (+1) und Band-Jahre kommen aus dem letzten.
     function neuesGespraech(mappe) {
         const liste = teil(mappe).gespraeche;
         const vorher = liste[liste.length - 1];
@@ -199,6 +227,7 @@ const Gespraech = (() => {
         liste.push(g);
         return g;
     }
+    // Die Sterne eines Kriteriums; beim ersten Zugriff werden sie mit 0 angelegt.
     function bewertung(g, id) {
         if (!g.bewertung[id]) g.bewertung[id] = { sus: 0, wichtig: 0, lp: 0 };
         return g.bewertung[id];
@@ -210,6 +239,8 @@ const Gespraech = (() => {
     }
     // Mögliche Ziele: grosse Lücke zwischen «wichtig» und «kann ich» (bzw. Einschätzung Lehrperson)
     function moeglicheZiele(g) {
+        // Für jedes Kriterium die Lücke rechnen, dann nur wichtige (ab 3 Sternen) mit Lücke behalten:
+        // grösste Lücke zuerst, höchstens 6.
         return KRITERIEN.map((k) => {
             const b = g.bewertung[k.id] || {};
             const kann = b.sus || b.lp || 0;
@@ -219,8 +250,12 @@ const Gespraech = (() => {
     }
 
     // ---------- Spinnennetz (SVG) ----------
+    // SVG = eine Zeichnung, die als Text geschrieben wird. Jedes Thema bekommt eine Achse rund um
+    // den Mittelpunkt; je mehr Sterne, desto weiter aussen liegt der Punkt.
     function spinne(g, vorher) {
         const N = THEMEN.length, R = 120, cx = 240, cy = 160;
+        // punkt(i, w): Lage (x, y) auf Achse Nr. i beim Wert w. cos und sin verteilen die Achsen
+        // gleichmässig im Kreis; -π/2 sorgt dafür, dass die erste nach oben zeigt.
         const punkt = (i, w) => {
             const a = -Math.PI / 2 + (2 * Math.PI * i) / N;
             return [cx + Math.cos(a) * R * (w / 5), cy + Math.sin(a) * R * (w / 5)];
@@ -235,6 +270,7 @@ const Gespraech = (() => {
             const anker = Math.abs(lx - cx) < 8 ? 'middle' : lx < cx ? 'end' : 'start';
             t.push(`<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="${anker}" class="beschriftung">${th.name}</text>`);
         });
+        // linie(): verbindet die Themenwerte einer Reihe zu einer Fläche; cls bestimmt Farbe und Strich.
         const linie = (gg, reihe, cls) => {
             const werte = THEMEN.map((th) => themaWert(gg, th, reihe));
             if (!werte.some((x) => x > 0)) return;
@@ -249,6 +285,8 @@ const Gespraech = (() => {
 
     // ---------- Gespräch: Anzeige und Bearbeitung ----------
     let aktuell = 0;   // Index des angezeigten Gesprächs
+    // Baut den ganzen Gesprächs-Bereich neu auf. Jede Eingabe steht sofort im Objekt g, also in der
+    // Mappe im Arbeitsspeicher. Dauerhaft gesichert ist sie erst mit «Teilen» oder «Speichern».
     function zeigen(mappe, box) {
         box.textContent = '';
         const liste = teil(mappe).gespraeche;
@@ -283,6 +321,7 @@ const Gespraech = (() => {
 
         // Grunddaten
         const grund = el('div', 'gespraech-grund');
+        // feld(): ein beschriftetes Eingabefeld. «setzen» ist die Funktion, die den neuen Wert ablegt.
         const feld = (label, typ, wert, setzen, extra) => {
             const l = el('label', 'feld');
             l.append(el('span', '', label));
@@ -313,6 +352,7 @@ const Gespraech = (() => {
         auswertung.append(netz, ziele);
 
         const handlungenBox = el('div', 'handlungen-box');
+        // Nur Netz und Zielvorschläge neu zeichnen, damit die Eingabefelder unberührt bleiben.
         const auffrischen = () => {
             netz.innerHTML = spinne(g, vorher) + (vorher ? '<p class="mappe-hinweis">Gestrichelt: «Kann ich» beim Gespräch vom ' + tag(vorher.datum) + '</p>' : '');
             ziele.textContent = '';
@@ -343,6 +383,7 @@ const Gespraech = (() => {
             const d = el('div', 'sterne ' + cls);
             d.setAttribute('role', 'group');
             d.setAttribute('aria-label', label);
+            // male(): färbt die Sterne passend zum aktuellen Wert.
             const male = () => [...d.children].forEach((b, i) => {
                 const an = i < wert();
                 b.classList.toggle('an', an);
@@ -364,9 +405,11 @@ const Gespraech = (() => {
         kopfzeile.append(el('span', '', ''), ...REIHEN.map(([r, kurz]) => el('span', 'leg-' + r, kurz)));
         tabelle.append(kopfzeile);
         const w = mappe.tools.wuerfel;
+        // Die Tabelle: pro Kriterium eine Zeile mit drei Stern-Reihen, unter jedem Thema ein Notizfeld.
         for (const gruppe of KATALOG) {
             tabelle.append(el('h4', 'kr-gruppe', gruppe.gruppe));
             for (const th of gruppe.themen) {
+                // Heisst das einzige Kriterium wie das Thema, wird die Zwischen-Überschrift weggelassen.
                 const einzeln = th.kriterien.length === 1 && th.kriterien[0][1] === th.name;
                 if (!einzeln) tabelle.append(el('h5', 'kr-thema', th.name));
                 for (const [id, name] of th.kriterien) {
@@ -404,6 +447,7 @@ const Gespraech = (() => {
 
         // Handlungen
         box.append(el('h4', 'kr-gruppe', 'Vereinbarte Handlungen'));
+        // Die Liste der vereinbarten Handlungen neu zeichnen.
         const handlungenZeigen = () => {
             handlungenBox.textContent = '';
             g.handlungen.forEach((h, i) => {
@@ -459,6 +503,8 @@ const Gespraech = (() => {
     }
 
     // ---------- Text für den Download ----------
+    // Alle Gespräche als lesbarer Text, das neuste zuerst. z sammelt Zeile um Zeile,
+    // am Ende werden sie mit Zeilenumbrüchen verbunden.
     function text(mappe) {
         const z = [];
         const g0 = mappe.tools.gespraech;
@@ -517,5 +563,6 @@ const Gespraech = (() => {
         return z.join('\n');
     }
 
+    // Nur diese Namen sind für andere Dateien (mappe-seite.js) sichtbar.
     return { jahrZeigen, zeigen, text, jahrText, schuljahrVon, KATALOG };
 })();
