@@ -50,7 +50,7 @@ OUT = os.path.dirname(os.path.abspath(__file__))
 # Cache-Version: Browser merken sich CSS/JS lange. Wird diese Zahl erhöht, hängt an
 # den Links ein neues "?v=…" und alle Besucher laden die geänderte Datei neu.
 # → Nach jeder Änderung an site.css oder site.js um 1 erhöhen.
-V = 39
+V = 40
 
 # Hauptnavigation oben: (Datei, Beschriftung) – Reihenfolge = Reihenfolge im Menü
 NAV = [("index.html", "Home"), ("projekte.html", "Projekte"), ("chronologie.html", "Chronologie"),
@@ -1123,7 +1123,7 @@ mappe_seite = """        <!-- ===== SEITENKOPF ===== -->
                     <button type="button" class="btn ghost" id="mappeNeu">＋ Neue Mappe</button>
                     <a class="btn ghost" href="anleitung.html">So funktioniert es</a>
                 </div>
-                <p class="mappe-schutz">Du kannst mehrere Mappen auf einmal auswählen, zum Beispiel alle eines Unterrichtstages. Sie werden nur in deinem Browser angezeigt. Nichts wird hochgeladen oder gespeichert – nach dem Schliessen der Seite sind sie wieder weg.</p>
+                <p class="mappe-schutz">Du kannst mehrere Mappen auf einmal auswählen, zum Beispiel alle eines Unterrichtstages: am Mac mit gedrückter Cmd-Taste anklicken oder aus dem Finder auf diese Seite ziehen. Sie werden nur in deinem Browser angezeigt. Nichts wird hochgeladen oder gespeichert – nach dem Schliessen der Seite sind sie wieder weg.</p>
                 <p class="mappe-meldung" id="mappeMeldung" role="status"></p>
             </div>
         </section>

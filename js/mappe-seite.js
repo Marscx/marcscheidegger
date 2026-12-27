@@ -390,24 +390,49 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Dateien ausgewählt: mappe.js liest und prüft sie. Eine einzelne geht direkt auf, mehrere in der Übersicht.
-    $('#mappeDatei').addEventListener('change', (e) => {
-        const dateien = [...e.target.files];
-        // Auswahl leeren, damit dieselbe Datei nochmals gewählt werden kann.
-        e.target.value = '';
-        if (!dateien.length) return;
-        const fehler = [];
+    function dateienOeffnen(dateien, fehler = []) {
         // Jede Datei für sich lesen: Eine falsche Datei hält die anderen nicht auf
         Promise.all(dateien.map((d) => Mappe.oeffnen(d).then((m) => ({ mappe: m, datei: d.name }), (err) => {
             fehler.push(dateien.length > 1 ? `${d.name}: ${err.message}` : err.message);
             return null;
         }))).then((alle) => {
             const gelesen = alle.filter(Boolean);
-            if (!gelesen.length) { $('#mappeMeldung').textContent = fehler.join(' '); return; }
+            if (!gelesen.length) {
+                // Die Meldung dort zeigen, wo man gerade ist; in einer offenen Mappe wäre sie nicht zu sehen
+                const wo = $('#mappeUebersicht').hidden ? '#mappeMeldung' : '#uebersichtMeldung';
+                $(wo).textContent = fehler.join(' ');
+                if (mappe && fehler.length) alert(fehler.join('\n'));
+                return;
+            }
             const { neue, meldungen } = dazulegen(gelesen), texte = [...meldungen, ...fehler];
             $('#mappeMeldung').textContent = '';
-            if (dateien.length === 1 && neue.length === 1) wechseln(neue[0]);
+            if (dateien.length === 1 && neue.length === 1 && !texte.length) wechseln(neue[0]);
             else uebersichtZeigen(texte.join(' '));
         });
+    }
+    $('#mappeDatei').addEventListener('change', (e) => {
+        const dateien = [...e.target.files];
+        // Auswahl leeren, damit dieselbe Datei nochmals gewählt werden kann.
+        e.target.value = '';
+        if (dateien.length) dateienOeffnen(dateien);
+    });
+    // Mappen aus dem Finder (oder der App «Dateien») auf die Seite ziehen. Ohne preventDefault würde der
+    // Browser die Datei als Text öffnen und die Seite verlassen.
+    const mitDateien = (e) => !!e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+    const ziehen = (an) => document.body.classList.toggle('mappe-ziehen', an);
+    window.addEventListener('dragover', (e) => { if (mitDateien(e)) { e.preventDefault(); ziehen(true); } });
+    window.addEventListener('dragleave', (e) => { if (!e.relatedTarget) ziehen(false); });
+    window.addEventListener('drop', (e) => {
+        if (!mitDateien(e)) return;
+        e.preventDefault();
+        ziehen(false);
+        const dateien = [], fehler = [];
+        for (const x of [...e.dataTransfer.items].filter((y) => y.kind === 'file')) {
+            const was = x.webkitGetAsEntry && x.webkitGetAsEntry(), datei = x.getAsFile();
+            if (was && was.isDirectory) fehler.push(`«${was.name}» ist ein Ordner. Öffne ihn und ziehe die Mappen darin auf die Seite.`);
+            else if (datei) dateien.push(datei);
+        }
+        dateienOeffnen(dateien, fehler);
     });
 
     // Kann das Gerät Dateien teilen (iPad, Handy), heisst der Knopf «teilen», sonst «speichern».

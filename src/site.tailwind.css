@@ -535,7 +535,8 @@
     .fd-tabelle button { @apply h-10 w-full cursor-pointer border-0 bg-transparent p-0 text-xs text-night-100 underline decoration-white/30 underline-offset-4 hover:decoration-akzent-500; }
     .fd-fuss { @apply mt-3; }
     @media (max-width: 760px) { .fd-tabelle tr > :first-child { @apply w-24 text-xs leading-tight; } .fd-tabelle button { @apply leading-tight; } .fd-tabelle button span { @apply block; } .fd-tabelle td { @apply text-xs; } }
-    /* Übersicht über mehrere Mappen (js/uebersicht.js) */
+    /* Übersicht über mehrere Mappen (js/uebersicht.js); Rahmen, solange man Dateien über die Seite zieht */
+    .mappe-ziehen::after { content: "Mappen hier loslassen"; @apply pointer-events-none fixed inset-0 z-50 grid place-items-center border-4 border-akzent-500 bg-night-950/80 text-2xl text-white; }
     .ue-tabelle { @apply w-full border-collapse text-sm; }
     .ue-tabelle th, .ue-tabelle td { @apply border-t border-white/10 py-3 pr-5 text-left align-top font-normal text-night-100; overflow-wrap: anywhere; }
     .ue-tabelle thead th { @apply border-0 pt-0 text-xs text-night-300; }
