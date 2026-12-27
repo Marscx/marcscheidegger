@@ -50,7 +50,7 @@ OUT = os.path.dirname(os.path.abspath(__file__))
 # Cache-Version: Browser merken sich CSS/JS lange. Wird diese Zahl erhöht, hängt an
 # den Links ein neues "?v=…" und alle Besucher laden die geänderte Datei neu.
 # → Nach jeder Änderung an site.css oder site.js um 1 erhöhen.
-V = 32
+V = 33
 
 # Hauptnavigation oben: (Datei, Beschriftung) – Reihenfolge = Reihenfolge im Menü
 NAV = [("index.html", "Home"), ("projekte.html", "Projekte"), ("chronologie.html", "Chronologie"),
@@ -1035,7 +1035,7 @@ mappe_seite = """        <!-- ===== SEITENKOPF ===== -->
                         <summary>Was schon sitzt</summary>
                         <ol class="mappe-verlauf" id="zieleSitzt"></ol>
                     </details>
-                    <p class="mappe-hinweis">Ändern kannst du den Stand auf der <a href="https://caged.marcscheidegger.ch/landkarte.html">Lernlandkarte</a>: Dort dieselbe Mappe öffnen.</p>
+                    <p class="mappe-hinweis">Ändern kannst du den Stand unten im Schülergespräch oder auf der <a href="https://caged.marcscheidegger.ch/landkarte.html">Lernlandkarte</a>: Dort dieselbe Mappe öffnen.</p>
                 </details>
 
                 <details class="mappe-block" id="blockTimer" hidden>
@@ -1060,7 +1060,7 @@ mappe_seite = """        <!-- ===== SEITENKOPF ===== -->
 
                 <details class="mappe-block gespraech" id="blockGespraech">
                     <summary><h3>Schülergespräch</h3></summary>
-                    <p class="mappe-hinweis">Pro Kriterium 1–5 Sterne: wie gut es geht und wie wichtig es ist (Schüler/in) sowie deine Einschätzung. Keine Noten – das Spinnennetz zeigt Stand und Schwerpunkte, die Lücken zeigen mögliche Ziele.</p>
+                    <p class="mappe-hinweis">Zurückschauen, einschätzen, wünschen, abmachen. Grundlage sind die Lernziele der <a href="https://caged.marcscheidegger.ch/landkarte.html">Lernlandkarte</a>. Keine Noten.</p>
                     <div id="gespraechInhalt"></div>
                 </details>
 

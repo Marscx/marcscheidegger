@@ -81,7 +81,7 @@ Danach http://localhost:8090 öffnen.
 | Ein Konzert von Hand eintragen | `KONZERTE_VON_HAND` in `build.py` |
 | Andere Akzentfarbe | die vier Zeilen `--color-akzent-…` in `src/site.tailwind.css` |
 | Startseite zeigt mehr Konzerte | `konzerte(limit=5)` in `build.py` |
-| Neues Kriterium im Schülergespräch | `KATALOG` in `js/gespraech.js` (bestehende Kennungen nie ändern) |
+| Lernziele im Schülergespräch | `lernziele.js` im Projekt CAGEDSystem, danach nach `js/` kopieren. `KATALOG` in `js/gespraech.js` ist nur noch für ältere Gespräche da (nicht ändern) |
 
 Rückgängig machen geht mit `git checkout -- .`. Achtung: Das verwirft alle Änderungen im
 Projekt, die noch nicht mit Git festgehalten (committet) sind.

@@ -273,7 +273,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (mappe.tools.wuerfel) wuerfelZeigen(mappe.tools.wuerfel);
         if (mappe.tools.lernziele) zieleZeigen(mappe.tools.lernziele);
         Gespraech.jahrZeigen(mappe, $('#jahrInhalt'));
-        Gespraech.zeigen(mappe, $('#gespraechInhalt'));
+        Gespraech.zeigen(mappe, $('#gespraechInhalt'), () => zieleZeigen(mappe.tools.lernziele));   // Stand im Gespräch geändert: Block «Lernziele» nachführen
         planZeigen(mappe.tools.uebetimer);
         $('#mappeInhalt').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }

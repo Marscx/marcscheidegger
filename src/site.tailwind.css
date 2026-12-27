@@ -469,6 +469,29 @@
     .ziel-werte { @apply col-start-1 text-xs text-night-300; }
     .ziele li .btn { @apply col-start-2 row-span-2 row-start-1; }
     .btn.klein { @apply px-3 py-1.5 text-sm; }
+    /* Gespräch mit Lernzielen: Zeilen, Stand-Knöpfe und kleine Karte */
+    .gz-rueckblick { @apply grid gap-2; }
+    .ziele li.gz-zeile { @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-2; }
+    .gz-zeile > div:first-child { @apply grid min-w-0 flex-1 basis-64; }
+    .gz-zeile a.ziel-name { @apply underline decoration-white/30 underline-offset-4 hover:decoration-akzent-500; }
+    .gz-knoepfe { @apply flex flex-wrap items-center gap-2; }
+    .gz-knoepfe .btn.ghost.aktiv { @apply text-akzent-300 ring-akzent-500; }
+    .gz-wahl { @apply inline-flex; }
+    .gz-wahl button { @apply min-h-9 cursor-pointer border border-white/20 bg-transparent px-3 py-1.5 text-sm text-night-300; margin-left: -1px; }
+    .gz-wahl .neu[aria-pressed="true"] { @apply bg-white/15 text-white; }
+    .gz-wahl .dran[aria-pressed="true"] { background: #f2b01e; border-color: #f2b01e; color: #0b1220; font-weight: 600; }
+    .gz-wahl .sitzt[aria-pressed="true"] { background: #24803a; border-color: #24803a; color: #fff; font-weight: 600; }
+    .gz-stand { @apply px-3 py-1 text-sm text-night-300 ring-1 ring-white/20 ring-inset; }
+    .gz-stand.dran { background: #f2b01e; color: #0b1220; }
+    .gz-stand.sitzt { background: #24803a; color: #fff; }
+    .gz-karte { @apply mt-4 mb-6 grid max-w-2xl scroll-mt-24 items-center gap-1; grid-template-columns: minmax(7.5rem, 1.6fr) repeat(5, minmax(0, 1fr)); }
+    .gz-stufe { @apply text-center text-sm font-semibold text-night-300; }
+    .gz-bereich { @apply text-sm text-night-100; }
+    .gz-knopf { @apply min-h-11 cursor-pointer border border-white/20 bg-white/5 px-1 text-sm text-white; }
+    .gz-knopf.begonnen { background: rgb(242 176 30 / .22); }
+    .gz-knopf.fertig { background: rgb(36 128 58 / .55); }
+    .gz-knopf.an { outline: 2px solid var(--color-akzent-500); outline-offset: 1px; }
+    .gz-leer { @apply min-h-11 border border-dashed border-white/10; }
     .handlungen-box { @apply mb-3 grid gap-2; }
     .handlung { @apply grid items-start gap-2; grid-template-columns: minmax(8rem, 1fr) minmax(12rem, 2fr) 8rem auto; }
     @media (max-width: 760px) { .handlung { grid-template-columns: 1fr auto; } .handlung .massnahme, .handlung .bis { grid-column: 1; } .handlung .plan-weg { grid-column: 2; grid-row: 1; } }
@@ -487,6 +510,8 @@
         .mappe-session { break-inside: avoid; }
         .mappe-block { border-color: #c9d4ea !important; }
         .jahr-wahl, .gespraech-reiter, .ziele li .btn, .handlung .plan-weg, .gespraech > .btn, .btn.ghost.loeschen, #gespraechInhalt > .btn { display: none !important; }
+        .gz-karte, .gz-feld, .gz-knoepfe .btn, .gz-wahl button[aria-pressed="false"] { display: none !important; }
+        .gz-zeile { break-inside: avoid; }
         .kr-kopf { position: static !important; background: #fff !important; }
         .stern { color: #dbe1ee !important; font-size: 14px !important; width: 1.1rem !important; height: 1.1rem !important; }
         .sterne.sus .stern.an { color: #c23a2b !important; }
