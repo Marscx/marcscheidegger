@@ -326,7 +326,7 @@ const Lektion = (() => {
         };
 
         // --- Arbeitsblätter aus dem Baukasten (Übergabe und Daten: blaetter.js) ---
-        const blaetter = abschnitt('Arbeitsblätter', 'Der Baukasten öffnet sich in einem neuen Tab. Mit «In die Mappe» kommt das Blatt hierher zurück, samt Handschrift.');
+        const blaetter = abschnitt('Arbeitsblätter', 'Der Baukasten öffnet sich in einem neuen Tab. Mit «In die Mappe» kommt das Blatt hierher zurück, samt Handschrift. Danach kannst du es unten in den Auftrag nehmen.');
         const blattListe = el('ol', 'ziele'), blattChips = el('div', 'lk-chips'), blattMeldung = el('p', 'mappe-meldung');
         const weitere = el('details', 'mappe-unter'), weitereTitel = el('summary'), weitereListe = el('ol', 'ziele');
         const blattDatei = el('input');
@@ -413,10 +413,12 @@ const Lektion = (() => {
             });
         };
         const auftragDazu = (a) => { l.auftrag.push(a); auftragGeaendert(); alles(); };
-        // Vorschläge: was heute dran war und was vom letzten Auftrag noch offen ist
+        // Vorschläge: die Blätter dieser Lektion, was heute dran war und was vom letzten Auftrag noch offen ist
         const vorschlaegeZeigen = () => {
             const v = vorherige(mappe, l), da = new Set(l.auftrag.map((a) => a.thema.trim()));
             const liste = [
+                ...l.blaetter.map((id) => Blaetter.finden(mappe, id)).filter(Boolean)
+                    .map((b) => ({ thema: `Arbeitsblatt: ${b.titel}`.slice(0, 80).trim(), ...(b.ziel ? { ziel: b.ziel } : {}), minuten: 5 })),
                 ...zieleVon(l).map((z) => ({ thema: z.name, ziel: z.id, minuten: 5 })),
                 ...l.stuecke.map((s) => ({ thema: s, minuten: 5 })),
                 ...(v ? v.auftrag.filter((a) => a.thema.trim() && a.erledigt !== 'ja').map((a) => ({ thema: a.thema, ...(a.ziel ? { ziel: a.ziel } : {}), minuten: a.minuten })) : []),
