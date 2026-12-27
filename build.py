@@ -727,7 +727,6 @@ def band_card(slug, name, img, text):
 LEHRPLAN = "https://caged.marcscheidegger.ch/landkarte.html"
 BAUKASTEN = "https://caged.marcscheidegger.ch/baukasten.html"
 TIMER = "https://uebetimer.marcscheidegger.ch/"
-WUERFEL = "https://caged.marcscheidegger.ch/wuerfel.html"
 WEG = [
     ("Lehrplan", "Lernlandkarte",
      "Was man auf der Gitarre lernen kann: 155 Lernziele in fünf Stufen und neun Bereichen. Such dir aus, was dich interessiert oder was dein Stück braucht.",
@@ -735,9 +734,9 @@ WEG = [
     ("Arbeitsblatt", "Baukasten",
      "Griffbilder, Kadenzen, Skalen, Muster und Stücke zu einem eigenen Blatt zusammenstellen. Zum Drucken oder zum Draufschreiben am Tablet.",
      [("Blatt zusammenstellen", BAUKASTEN)]),
-    ("Üben", "Übe-Timer und Lernwürfel",
-     "Der Übe-Timer führt durch dein Übeprogramm. Der Lernwürfel bringt Abwechslung: Du füllst ihn mit Lernzielen und würfelst, was du übst.",
-     [("Übe-Timer öffnen", TIMER), ("Würfel öffnen", WUERFEL)]),
+    ("Üben", "Übe-Timer",
+     "Der Übe-Timer führt durch dein Übeprogramm und hält fest, was du geübt hast.",
+     [("Übe-Timer öffnen", TIMER)]),
     ("Festhalten", "Übemappe",
      "Lektionen, Lernstand, Arbeitsblätter und Übeplan in einer einzigen Datei. Sie gehört dir, nichts liegt auf einem Server.",
      [("Übemappe öffnen", "mappe.html")]),
@@ -1000,7 +999,7 @@ lernen = f"""        <!-- ===== SEITENKOPF: Text links, Porträt rechts ===== --
             </div>
         </section>
 """
-page("lernen.html", "Lernen", "Gitarre lernen mit Marc Scheidegger: Lehrplan mit 155 Lernzielen, Arbeitsblatt-Baukasten, Übe-Timer, Würfel und Übemappe – kostenlos im Browser.", lernen)
+page("lernen.html", "Lernen", "Gitarre lernen mit Marc Scheidegger: Lehrplan mit 155 Lernzielen, Arbeitsblatt-Baukasten, Übe-Timer und Übemappe – kostenlos im Browser.", lernen)
 
 # ---------------------------------------------------------------- Seite: Anleitung («So funktioniert es»)
 # Unterrichtskonzept, eine Lektion in fünf Schritten, Weg für Lernende, Umgang mit den Dateien.
@@ -1074,7 +1073,7 @@ anleitung = f"""        <!-- ===== SEITENKOPF: das Konzept ===== -->
                 <ol class="kurz">
                     <li><b>Ziel wählen.</b> Auf der <a href="{LEHRPLAN}">Lernlandkarte</a> eine Stufe und einen Bereich antippen und aussuchen, was dich reizt.</li>
                     <li><b>Blatt öffnen.</b> Viele Lernziele haben ein Arbeitsblatt zum Drucken oder zum Üben am Bildschirm.</li>
-                    <li><b>Üben.</b> Hast du eine Mappe von deiner Lehrperson, öffne sie im <a href="{TIMER}">Übe-Timer</a>: Dein Übeplan ist dann schon da. Für Abwechslung sorgt der <a href="{WUERFEL}">Lernwürfel</a>.</li>
+                    <li><b>Üben.</b> Hast du eine Mappe von deiner Lehrperson, öffne sie im <a href="{TIMER}">Übe-Timer</a>: Dein Übeplan ist dann schon da. Für Abwechslung tippst du auf der Lernlandkarte auf «Damit würfeln».</li>
                     <li><b>Festhalten.</b> Setze auf der Lernlandkarte, was dran ist und was sitzt, und speichere deine Mappe.</li>
                 </ol>
             </div>
