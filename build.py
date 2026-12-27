@@ -50,7 +50,7 @@ OUT = os.path.dirname(os.path.abspath(__file__))
 # Cache-Version: Browser merken sich CSS/JS lange. Wird diese Zahl erhöht, hängt an
 # den Links ein neues "?v=…" und alle Besucher laden die geänderte Datei neu.
 # → Nach jeder Änderung an site.css oder site.js um 1 erhöhen.
-V = 37
+V = 38
 
 # Hauptnavigation oben: (Datei, Beschriftung) – Reihenfolge = Reihenfolge im Menü
 NAV = [("index.html", "Home"), ("projekte.html", "Projekte"), ("chronologie.html", "Chronologie"),
@@ -1041,6 +1041,8 @@ anleitung = f"""        <!-- ===== SEITENKOPF: das Konzept ===== -->
                 <ol class="schritte">
 {chr(10).join(schritt(i, *s) for i, s in enumerate(SCHRITTE))}
                 </ol>
+                <h3 class="mt-14">Darf ich die Blätter verwenden?</h3>
+                <p class="max-w-3xl text-night-300">Ja. Lehrpersonen dürfen die Blätter im eigenen Unterricht verwenden, auch im bezahlten. Sonst gilt die Lizenz <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de" rel="license">CC BY-NC-SA 4.0</a>: weitergeben und anpassen mit Namensnennung, unter der gleichen Lizenz und nicht kommerziell.</p>
             </div>
         </section>
 
