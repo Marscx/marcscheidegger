@@ -50,7 +50,7 @@ OUT = os.path.dirname(os.path.abspath(__file__))
 # Cache-Version: Browser merken sich CSS/JS lange. Wird diese Zahl erhöht, hängt an
 # den Links ein neues "?v=…" und alle Besucher laden die geänderte Datei neu.
 # → Nach jeder Änderung an site.css oder site.js um 1 erhöhen.
-V = 34
+V = 35
 
 # Hauptnavigation oben: (Datei, Beschriftung) – Reihenfolge = Reihenfolge im Menü
 NAV = [("index.html", "Home"), ("projekte.html", "Projekte"), ("chronologie.html", "Chronologie"),
@@ -1019,6 +1019,11 @@ mappe_seite = """        <!-- ===== SEITENKOPF ===== -->
                 </div>
 
                 <!-- Abschnitte als Aufklapp-Menüs (details/summary); beim Drucken klappt mappe-seite.js alle auf -->
+                <details class="mappe-block" id="blockFaden" open>
+                    <summary><h3>Roter Faden</h3></summary>
+                    <div id="fadenInhalt"></div>
+                </details>
+
                 <details class="mappe-block" id="blockLektion" open>
                     <summary><h3>Lektion</h3></summary>
                     <div id="lektionInhalt"></div>
@@ -1089,7 +1094,7 @@ mappe_seite = """        <!-- ===== SEITENKOPF ===== -->
         </section>
 """
 page("mappe.html", "Übemappe", "Übemappe ansehen: Übe-Journal und Lernstand aus den Übe-Tools von Marc Scheidegger – nur im Browser, ohne Upload.",
-     mappe_seite, current="lernen.html", skripte=("js/mappe.js", "js/lernziele.js", "js/gespraech.js", "js/lektion.js", "js/mappe-seite.js"))
+     mappe_seite, current="lernen.html", skripte=("js/mappe.js", "js/lernziele.js", "js/gespraech.js", "js/lektion.js", "js/faden.js", "js/mappe-seite.js"))
 
 # ---------------------------------------------------------------- Seite: Kontakt
 kontakt = f"""        <!-- ===== SEITENKOPF ===== -->

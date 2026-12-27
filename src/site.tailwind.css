@@ -22,6 +22,7 @@
 @source "../js/site.js";
 @source "../js/mappe-seite.js";
 @source "../js/lektion.js";
+@source "../js/faden.js";
 
 /* ---------- 2. Farben und Grundwerte ---------- */
 @theme {
@@ -359,7 +360,7 @@
     .mappe-zahlen { @apply mb-6 grid gap-3; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
     .mappe-zahl { @apply bg-white/[.03] px-4 py-3 ring-1 ring-white/10 ring-inset; }
     .mappe-zahl b { @apply block text-2xl font-light text-white; }
-    .mappe-zahl span { @apply text-xs text-night-300; }
+    .mappe-zahl span { @apply block text-xs leading-snug text-night-300; }
     /* Übezeit pro Woche als Säulen */
     .mappe-wochen { @apply mb-8 grid h-40 grid-cols-8 items-end gap-2; }
     .mappe-woche { @apply flex h-full flex-col items-center gap-1; }
@@ -496,6 +497,22 @@
     .handlungen-box { @apply mb-3 grid gap-2; }
     .handlung { @apply grid items-start gap-2; grid-template-columns: minmax(8rem, 1fr) minmax(12rem, 2fr) 8rem auto; }
     @media (max-width: 760px) { .handlung { grid-template-columns: 1fr auto; } .handlung .massnahme, .handlung .bis { grid-column: 1; } .handlung .plan-weg { grid-column: 2; grid-row: 1; } }
+    /* Roter Faden (js/faden.js). Den Platz beim Neuzeichnen hält mappe-seite.js (ohneSprung), nicht der Browser. */
+    .mappe-seite { overflow-anchor: none; }
+    .fd-jetzt { @apply m-0 grid list-none gap-2 p-0 text-sm text-night-100; }
+    .fd-jetzt b { @apply mr-2 font-semibold text-white; }
+    .fd-tabelle { @apply w-full max-w-3xl table-fixed border-collapse text-sm; }
+    .fd-tabelle th, .fd-tabelle td { @apply h-8 p-0 text-center font-normal text-night-300 tabular-nums; }
+    .fd-tabelle tr > :first-child { @apply w-32 pr-2 text-left text-night-100; }
+    .fd-tabelle tr.leer > :first-child { @apply text-night-300; }
+    .fd-tabelle td + td, .fd-tabelle th + td { @apply relative border-l border-white/5; }
+    .fd-tabelle tr:not(:first-child) > * { @apply border-t border-white/5; }
+    .fd-tabelle tr.unten > * { @apply border-t-white/25; }
+    .fd-tabelle td.an span { @apply relative text-lg leading-none text-akzent-500; }
+    .fd-tabelle td.weiter::before { content: ""; @apply absolute right-1/2 h-0.5 w-full bg-akzent-500; top: calc(50% - 2px); }
+    .fd-tabelle button { @apply h-10 w-full cursor-pointer border-0 bg-transparent p-0 text-xs text-night-100 underline decoration-white/30 underline-offset-4 hover:decoration-akzent-500; }
+    .fd-fuss { @apply mt-3; }
+    @media (max-width: 760px) { .fd-tabelle tr > :first-child { @apply w-24 text-xs leading-tight; } .fd-tabelle button { @apply leading-tight; } .fd-tabelle button span { @apply block; } .fd-tabelle td { @apply text-xs; } }
     /* Lektion festhalten (js/lektion.js) */
     .lk-kopf { @apply mb-6 flex flex-wrap items-center gap-3; }
     .lk-oben { @apply flex flex-wrap items-end gap-4; }
@@ -505,6 +522,7 @@
     .lk-chip { @apply min-h-10 cursor-pointer border-0 bg-white/5 px-3 py-1.5 text-left text-sm text-night-100 ring-1 ring-white/20 ring-inset hover:ring-akzent-500; }
     .lk-chip[aria-pressed="true"] { @apply bg-akzent-500 font-semibold text-night-950 ring-akzent-500; }
     .lk-frage { @apply mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 font-semibold text-white; }
+    .lk-text + .lk-text { @apply -mt-2; }
     .lk-timer { @apply mt-3; }
     .lk-form .lk-suche { @apply mt-3 mb-3 max-w-md; }
     .lk-gewaehlt { @apply mt-4; }

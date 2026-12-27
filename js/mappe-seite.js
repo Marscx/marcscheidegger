@@ -6,7 +6,8 @@
 // Liest eine Übemappe-Datei (Format: MAPPE.md in Übe-Timer und Würfel, Code: mappe.js)
 // und zeigt Übe-Journal (Teil "uebetimer"), Lernstand der Akkorde (Teil "wuerfel")
 // und die Lernziele der Lernlandkarte (Teil "lernziele", Liste und Rechnen: lernziele.js).
-// Zuoberst steht das Festhalten der Lektion (Teil "unterricht", Code: lektion.js).
+// Zuoberst steht die Übersicht «Roter Faden» (faden.js), dann das Festhalten der Lektion
+// (Teil "unterricht", Code: lektion.js).
 // Der Übeplan lässt sich bearbeiten und in die Mappe zurückschreiben.
 // Alles passiert nur im Browser; die Mappe wird hier absichtlich NICHT gemerkt
 // (gemeinsam genutzte Geräte, z. B. das Unterrichts-iPad).
@@ -262,17 +263,39 @@ document.addEventListener('DOMContentLoaded', () => {
     function titelZeigen() {
         $('#mappeTitel').textContent = mappe.name ? `Übemappe von ${mappe.name}` : 'Übemappe';
     }
+    // Führt etwas aus, das Abschnitte weiter oben neu zeichnet, und hält den Block, in dem man gerade
+    // tippt, an seinem Platz auf dem Bildschirm. Sonst rutscht die Seite unter dem Finger weg.
+    function ohneSprung(block, tun) {
+        const vorher = $(block).getBoundingClientRect().top;
+        tun();
+        const weg = $(block).getBoundingClientRect().top - vorher;
+        if (weg) window.scrollBy({ top: weg, behavior: 'instant' });
+    }
+    function fadenZeigen() {
+        Faden.zeigen(mappe, $('#fadenInhalt'), {
+            ziele: () => { zieleZeigen(mappe.tools.lernziele); lektionZeigen(); gespraechZeigen(); },
+            lektion: (l) => {
+                Lektion.waehlen(mappe, l);
+                lektionZeigen();
+                $('#blockLektion').open = true;
+                $('#blockLektion').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            },
+        });
+    }
     // Lektion und Gespräch ändern beide den Lernstand: Danach die anderen Abschnitte nachführen.
     function lektionZeigen() {
         Lektion.zeigen(mappe, $('#lektionInhalt'), {
             ziele: () => { zieleZeigen(mappe.tools.lernziele); gespraechZeigen(); },
+            geaendert: () => ohneSprung('#blockLektion', fadenZeigen),
             plan: () => planZeigen(mappe.tools.uebetimer),
             weitergeben: weitergebenKnopf,
         });
     }
     function gespraechZeigen() {
-        Gespraech.zeigen(mappe, $('#gespraechInhalt'), () => { zieleZeigen(mappe.tools.lernziele); lektionZeigen(); });
+        Gespraech.zeigen(mappe, $('#gespraechInhalt'), () => ohneSprung('#blockGespraech', () => { zieleZeigen(mappe.tools.lernziele); lektionZeigen(); }));
     }
+    // Interessen und Abmachungen aus dem Gespräch gehen in die Vorschläge des roten Fadens ein
+    $('#gespraechInhalt').addEventListener('click', () => { if (mappe) ohneSprung('#blockGespraech', fadenZeigen); });
     // Nach dem Öffnen alle Abschnitte füllen. Teile, die in der Mappe fehlen, bleiben versteckt.
     function anzeigen() {
         $('#mappeInhalt').hidden = false;
@@ -289,6 +312,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (mappe.tools.wuerfel) wuerfelZeigen(mappe.tools.wuerfel);
         if (mappe.tools.lernziele) zieleZeigen(mappe.tools.lernziele);
         Gespraech.jahrZeigen(mappe, $('#jahrInhalt'));
+        fadenZeigen();
         lektionZeigen();
         gespraechZeigen();
         planZeigen(mappe.tools.uebetimer);

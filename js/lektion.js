@@ -123,7 +123,7 @@ const Lektion = (() => {
     // Welche Lektion offen ist; bei einer anderen Mappe wieder die neuste
     let gezeigteMappe = null, offen = null;
 
-    // Zeichnet den Block. melden.ziele / melden.plan: rufen, wenn Lernstand / Übeplan geändert wurden.
+    // Zeichnet den Block. melden.ziele / plan / geaendert: rufen, wenn Lernstand / Übeplan / die Lektion geändert wurden.
     function zeigen(mappe, box, melden) {
         const alle = lektionen(mappe);
         if (gezeigteMappe !== mappe || !alle.includes(offen)) { gezeigteMappe = mappe; offen = alle[alle.length - 1] || null; }
@@ -268,10 +268,11 @@ const Lektion = (() => {
         };
         const zieleZeigen = () => {
             const st = LERNZIELE.staende(mappe.tools.lernziele), v = vorherige(mappe, l);
-            // Gewählte, dann «dran», dann die vom letzten Mal – jedes nur einmal
+            // Gewählte, «dran» und die vom letzten Mal, jedes nur einmal. Immer in der Reihenfolge
+            // der Landkarte, damit beim Antippen nichts den Platz wechselt.
             const ids = new Set([...zieleVon(l).map((z) => z.id), ...LERNZIELE.mitStand(st, 'dran').map((z) => z.id), ...(v ? zieleVon(v).map((z) => z.id) : [])]);
             zielChips.textContent = '';
-            ids.forEach((id) => zielChips.append(zielChip(LERNZIELE.ziel(id))));
+            LERNZIELE.LISTE.filter((z) => ids.has(z.id)).forEach((z) => zielChips.append(zielChip(z)));
             sucheZeigen();
             gewaehlt.textContent = '';
             for (const z of zieleVon(l)) {
@@ -402,7 +403,8 @@ const Lektion = (() => {
         });
         knoepfe.append(eleno, speichern);
         schluss.append(el('h4', '', 'Text für Eleno'), vorschau, knoepfe, loeschen);
-        const textZeigen = () => { vorschau.textContent = lektionText(mappe, l); };
+        // Nach jeder Änderung: Text für Eleno nachführen und der Seite Bescheid geben (roter Faden)
+        const textZeigen = () => { vorschau.textContent = lektionText(mappe, l); melden.geaendert(); };
 
         function alles() {
             const k = document.activeElement && document.activeElement.dataset.k;
@@ -431,5 +433,8 @@ const Lektion = (() => {
         alles();
     }
 
-    return { zeigen, text };
+    // Eine bestimmte Lektion im Formular öffnen (danach zeigen() aufrufen)
+    const waehlen = (mappe, l) => { gezeigteMappe = mappe; offen = l; };
+
+    return { zeigen, text, waehlen, liste: lektionen, vorherige, zieleVon, lektionText };
 })();

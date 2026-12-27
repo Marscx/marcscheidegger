@@ -14,13 +14,14 @@
     <meta property="og:type" content="website">
     <meta name="theme-color" content="#0b1220">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="css/site.css?v=34">
-    <script src="js/site.js?v=34"></script>
-    <script src="js/mappe.js?v=34" defer></script>
-    <script src="js/lernziele.js?v=34" defer></script>
-    <script src="js/gespraech.js?v=34" defer></script>
-    <script src="js/lektion.js?v=34" defer></script>
-    <script src="js/mappe-seite.js?v=34" defer></script>
+    <link rel="stylesheet" href="css/site.css?v=35">
+    <script src="js/site.js?v=35"></script>
+    <script src="js/mappe.js?v=35" defer></script>
+    <script src="js/lernziele.js?v=35" defer></script>
+    <script src="js/gespraech.js?v=35" defer></script>
+    <script src="js/lektion.js?v=35" defer></script>
+    <script src="js/faden.js?v=35" defer></script>
+    <script src="js/mappe-seite.js?v=35" defer></script>
 </head>
 <body>
     <!-- Unsichtbarer Sprunglink für Tastatur- und Screenreader-Nutzer -->
@@ -84,6 +85,11 @@
                 </div>
 
                 <!-- Abschnitte als Aufklapp-Menüs (details/summary); beim Drucken klappt mappe-seite.js alle auf -->
+                <details class="mappe-block" id="blockFaden" open>
+                    <summary><h3>Roter Faden</h3></summary>
+                    <div id="fadenInhalt"></div>
+                </details>
+
                 <details class="mappe-block" id="blockLektion" open>
                     <summary><h3>Lektion</h3></summary>
                     <div id="lektionInhalt"></div>

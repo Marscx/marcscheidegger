@@ -875,5 +875,5 @@ const Gespraech = (() => {
     }
 
     // Nur diese Namen sind für andere Dateien (mappe-seite.js) sichtbar.
-    return { jahrZeigen, zeigen, text, jahrText, schuljahrVon, KATALOG };
+    return { jahrZeigen, zeigen, text, jahrText, schuljahrVon, schwerpunkte, KURZ, KATALOG };
 })();
