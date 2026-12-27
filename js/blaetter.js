@@ -12,6 +12,7 @@
 //
 // Übergabe: Das Blatt geht in einen neuen Tab und kommt mit «In die Mappe» zurück. Beide Tabs
 // schicken sich Nachrichten direkt im Browser, nichts geht über einen Server.
+// Entstand das Blatt ohne Mappe, wartet es hier, bis man die Mappe wählt (abholen).
 // Die Gegenseite und die Liste der Nachrichten stehen in blattdatei.js im Projekt CAGEDSystem.
 
 const Blaetter = (() => {
@@ -94,6 +95,57 @@ const Blaetter = (() => {
         });
     }
 
+    // ---------- Ein Blatt, das ohne Mappe entstanden ist ----------
+    // «In die Mappe» im Baukasten öffnet dann mappe.html#blatt. Diese Seite holt das Blatt beim Baukasten ab
+    // und hält es bereit, bis jemand die Mappe wählt. Sind in einem anderen Tab schon Mappen offen, geht es
+    // dorthin. Sonst öffnete man dieselbe Mappe zweimal, und eine der beiden Fassungen ginge verloren.
+    let wartend = null;   // { titel, inhalt } oder null
+    // s = { offen(): sind hier Mappen offen?, da(): ein Blatt wartet, woanders(): es liegt im anderen Tab }
+    function abholen(s) {
+        const ICH = neueKennung(), kanal = 'BroadcastChannel' in window ? new BroadcastChannel('uebemappe-blatt') : null;
+        let frage = null;   // { nr, datei }, solange unklar ist, ob ein anderer Tab das Blatt nimmt
+        const annehmen = (datei) => { wartend = lesen(datei); s.da(); };
+        if (kanal) kanal.onmessage = (e) => {
+            const x = e.data || {};
+            if (x.art === 'frage' && s.offen()) kanal.postMessage({ art: 'hier', nr: x.nr, tab: ICH });
+            if (x.art === 'hier' && frage && x.nr === frage.nr) {
+                kanal.postMessage({ art: 'blatt', tab: x.tab, datei: frage.datei });
+                frage = null;
+                s.woanders();
+            }
+            if (x.art === 'blatt' && x.tab === ICH) annehmen(x.datei);
+        };
+        if (location.hash !== '#blatt' || !window.opener) return;
+        history.replaceState(null, '', location.pathname);
+        const baukasten = window.opener;
+        let n = 0;
+        const rufen = () => { if (n++ > 25) clearInterval(uhr); else baukasten.postMessage({ art: 'blatt-bereit' }, CAGED); };
+        const uhr = setInterval(rufen, 400);
+        let fertig = false;
+        window.addEventListener('message', (e) => {
+            const x = e.data;
+            if (fertig || e.origin !== CAGED || e.source !== baukasten || !x || x.art !== 'blatt-neu') return;
+            fertig = true;
+            clearInterval(uhr);
+            try { lesen(x.datei); } catch (f) { console.error(f); return; }
+            baukasten.postMessage({ art: 'blatt-da' }, CAGED);
+            if (!kanal) { annehmen(x.datei); return; }
+            frage = { nr: neueKennung(), datei: x.datei };
+            kanal.postMessage({ art: 'frage', nr: frage.nr });
+            setTimeout(() => { if (frage) { const d = frage.datei; frage = null; annehmen(d); } }, 700);
+        });
+        rufen();
+    }
+    // Das wartende Blatt ablegen → Kennung. id = dieses vorhandene Blatt ersetzen, sonst kommt es neu dazu.
+    function wartendesAblegen(mappe, id) {
+        const kennung = id || neueKennung(), z = LERNZIELE.LISTE.find((x) => x.name === wartend.titel && vorlage(x));
+        // Heisst das Blatt wie ein Lernziel, gehört es dazu: Dann öffnet der rote Faden später dieses Blatt
+        ablegen(mappe, { id: kennung, ...(z ? { ziel: z.id } : {}), ...wartend });
+        wartend = null;
+        return kennung;
+    }
+    const gleichnamig = (mappe) => liste(mappe).filter((b) => b.titel === wartend.titel).pop() || null;
+
     // Eine Blattdatei vom Gerät ablegen → Promise mit der Kennung
     const ausDatei = (mappe, datei) => datei.text().then((t) => {
         let x;
@@ -116,5 +168,6 @@ const Blaetter = (() => {
         return b;
     }
 
-    return { GROSS, liste, finden, loeschen, groesse, alle, oeffnen, neu, start, ausDatei, zielKnopf };
+    return { GROSS, liste, finden, loeschen, groesse, alle, oeffnen, neu, start, ausDatei, zielKnopf,
+        abholen, wartendesAblegen, gleichnamig, wartet: () => wartend, verwerfen: () => { wartend = null; } };
 })();

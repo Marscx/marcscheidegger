@@ -494,10 +494,12 @@ const Lektion = (() => {
     // Eine bestimmte Lektion im Formular öffnen (danach zeigen() aufrufen)
     const waehlen = (mappe, l) => { gezeigteMappe = mappe; offen = l; };
 
+    // Die Lektion, die im Formular offen ist, sonst die neuste; null = es gibt noch keine
+    const offene = (mappe) => (gezeigteMappe === mappe && lektionen(mappe).includes(offen) && offen) || neuste(mappe);
+
     // Ein Blatt kommt aus dem Baukasten zurück: zur offenen Lektion legen. Gibt es noch keine, eine für heute beginnen.
     function blattDazu(mappe, id) {
-        const alle = lektionen(mappe);
-        const l = (gezeigteMappe === mappe && alle.includes(offen) && offen) || neuste(mappe) || neue(mappe);
+        const l = offene(mappe) || neue(mappe);
         waehlen(mappe, l);
         if (!Array.isArray(l.blaetter)) l.blaetter = [];
         if (!l.blaetter.includes(id)) l.blaetter.push(id);
@@ -505,5 +507,5 @@ const Lektion = (() => {
         return l;
     }
 
-    return { zeigen, text, tag, blattDazu, waehlen, liste: lektionen, vorherige, zieleVon, lektionText };
+    return { zeigen, text, tag, blattDazu, offene, waehlen, liste: lektionen, vorherige, zieleVon, lektionText };
 })();

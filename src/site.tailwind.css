@@ -535,6 +535,12 @@
     .fd-tabelle button { @apply h-10 w-full cursor-pointer border-0 bg-transparent p-0 text-xs text-night-100 underline decoration-white/30 underline-offset-4 hover:decoration-akzent-500; }
     .fd-fuss { @apply mt-3; }
     @media (max-width: 760px) { .fd-tabelle tr > :first-child { @apply w-24 text-xs leading-tight; } .fd-tabelle button { @apply leading-tight; } .fd-tabelle button span { @apply block; } .fd-tabelle td { @apply text-xs; } }
+    /* Ein Arbeitsblatt aus dem Baukasten wartet: Leiste am unteren Rand */
+    .blatt-wartet { @apply fixed inset-x-0 bottom-0 z-40 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t-2 border-akzent-500 bg-night-800 px-5 py-4 text-white; }
+    .blatt-wartet[hidden] { display: none; }
+    .blatt-wartet p { @apply m-0 max-w-2xl; }
+    .blatt-wartet .btns { @apply m-0; }
+    @media print { .blatt-wartet { display: none !important; } }
     /* Übersicht über mehrere Mappen (js/uebersicht.js); Rahmen, solange man Dateien über die Seite zieht */
     .mappe-ziehen::after { content: "Mappen hier loslassen"; @apply pointer-events-none fixed inset-0 z-50 grid place-items-center border-4 border-akzent-500 bg-night-950/80 text-2xl text-white; }
     .ue-tabelle { @apply w-full border-collapse text-sm; }

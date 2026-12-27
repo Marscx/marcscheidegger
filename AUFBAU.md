@@ -26,7 +26,7 @@ Darum gilt: **Erzeugte Dateien nie von Hand ändern.** Beim nächsten `python3 b
 | `js/site.js` | Menü, Konzerte ausblenden, Videos, Hörproben, Jukebox | ja |
 | `js/mappe-seite.js` | Die Seite «Übemappe»: öffnen, anzeigen, Übeplan | ja |
 | `js/lektion.js` | Lektion festhalten: Rückblick, Lernziele, Auftrag, Text für Eleno | ja |
-| `js/blaetter.js` | Arbeitsblätter in der Mappe, Übergabe an den Baukasten (Gegenseite: `blattdatei.js` im Projekt CAGEDSystem) | ja |
+| `js/blaetter.js` | Arbeitsblätter in der Mappe, Übergabe an den Baukasten (Gegenseite: `blattdatei.js` im Projekt CAGEDSystem); hält ein Blatt bereit, bis die Mappe gewählt ist | ja |
 | `js/faden.js` | Roter Faden: Übersicht über die letzten Lektionen und Vorschläge | ja |
 | `js/uebersicht.js` | Übersicht über mehrere offene Mappen, eine Zeile pro Person | ja |
 | `js/gespraech.js` | Schülergespräch und Schuljahr-Übersicht in der Übemappe | ja |

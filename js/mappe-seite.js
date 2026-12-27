@@ -290,7 +290,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function lektionZeigen() {
         Lektion.zeigen(mappe, $('#lektionInhalt'), {
             ziele: () => { zieleZeigen(mappe.tools.lernziele); gespraechZeigen(); },
-            geaendert: () => ohneSprung('#blockLektion', fadenZeigen),
+            geaendert: () => { ohneSprung('#blockLektion', fadenZeigen); blattZeigen(); },
             plan: () => planZeigen(mappe.tools.uebetimer),
             weitergeben: weitergebenKnopf,
         });
@@ -307,6 +307,47 @@ document.addEventListener('DOMContentLoaded', () => {
             lektionZeigen();
             return `In der Mappe, bei der Lektion vom ${Lektion.tag(l.datum)}. Speichere die Mappe dort noch.`;
         },
+    });
+    // Ein Blatt aus dem Baukasten wartet auf seine Mappe: Leiste am unteren Rand, bis es abgelegt ist.
+    const seitentitel = document.title;
+    function blattZeigen(meldung) {
+        const w = Blaetter.wartet(), box = $('#blattWartet'), knoepfe = $('#blattKnoepfe');
+        if (!w && !meldung) { if (!box.dataset.fertig) box.hidden = true; return; }
+        box.hidden = false;
+        box.dataset.fertig = w ? '' : 'ja';   // eine Meldung bleibt stehen, bis man sie schliesst
+        document.title = (w ? '● Arbeitsblatt wartet · ' : '') + seitentitel;
+        knoepfe.textContent = '';
+        const knopf = (text, tun, cls) => { const b = el('button', cls || 'btn klein', text); b.type = 'button'; b.addEventListener('click', tun); knoepfe.append(b); };
+        if (!w) {
+            $('#blattText').textContent = meldung;
+            knopf('Schliessen', () => { box.hidden = true; box.dataset.fertig = ''; }, 'btn ghost klein');
+            return;
+        }
+        if (!mappe) $('#blattText').textContent = `Arbeitsblatt «${w.titel}» wartet. ${offen.length ? 'Wähle in der Übersicht die Mappe, in die es gehört.' : 'Öffne die Mappe, in die es gehört.'}`;
+        else {
+            const l = Lektion.offene(mappe), da = Blaetter.gleichnamig(mappe);
+            const wohin = l ? `zur Lektion vom ${Lektion.tag(l.datum)}` : 'zu einer neuen Lektion von heute';
+            const ablegen = (id) => {
+                const lektion = Lektion.blattDazu(mappe, Blaetter.wartendesAblegen(mappe, id));
+                lektionZeigen();
+                blattZeigen(`«${w.titel}» liegt bei der Lektion vom ${Lektion.tag(lektion.datum)}. Speichere die Mappe noch.`);
+                $('#blockLektion').open = true;
+            };
+            $('#blattText').textContent = `Arbeitsblatt «${w.titel}» ${wohin} legen?` + (da ? ' In dieser Mappe gibt es schon ein Blatt mit diesem Namen.' : '');
+            if (da) knopf('Vorhandenes ersetzen', () => ablegen(da.id));
+            knopf(da ? 'Als neues Blatt' : 'Hier ablegen', () => ablegen(''), da ? 'btn ghost klein' : 'btn klein');
+        }
+        knopf('Verwerfen', () => { Blaetter.verwerfen(); document.title = seitentitel; box.dataset.fertig = ''; blattZeigen(); }, 'btn ghost klein');
+    }
+    // Eine erledigte Meldung ausblenden: nach dem Speichern oder beim Wechseln der Mappe
+    function blattFertig() {
+        const box = $('#blattWartet');
+        if (box.dataset.fertig) { box.hidden = true; box.dataset.fertig = ''; }
+    }
+    Blaetter.abholen({
+        offen: () => offen.length > 0,
+        da: () => blattZeigen(),
+        woanders: () => blattZeigen('Deine Mappen sind schon in einem anderen Tab offen. Das Arbeitsblatt wartet dort. Diesen Tab kannst du schliessen.'),
     });
     // Interessen und Abmachungen aus dem Gespräch gehen in die Vorschläge des roten Fadens ein
     $('#gespraechInhalt').addEventListener('click', () => { if (mappe) ohneSprung('#blockGespraech', fadenZeigen); });
@@ -333,6 +374,7 @@ document.addEventListener('DOMContentLoaded', () => {
         $('#mappeUebersicht').hidden = true;
         $('#mappeAlle').hidden = offen.length < 2;
         $('#mappeAlle').textContent = `← Alle Mappen (${offen.length})`;
+        blattZeigen();
         const e = eintrag();
         if (e.gesichert === undefined) e.gesichert = inhalt(mappe);
         $('#mappeInhalt').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -340,6 +382,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Eine der offenen Mappen anzeigen
     function wechseln(e) {
+        blattFertig();
         mappe = e.mappe;
         $('#mappeMeldung').textContent = '';
         anzeigen();
@@ -347,11 +390,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // Die Übersicht über alle offenen Mappen (uebersicht.js). Sie ist weg, sobald eine Mappe angezeigt
     // wird: So sieht niemand die Namen der anderen, wenn das Gerät auf dem Tisch liegt.
     function uebersichtZeigen(hinweis) {
+        blattFertig();
         mappe = null;
         $('#mappeInhalt').hidden = true;
         $('#mappeUebersicht').hidden = false;
         $('#uebersichtMeldung').textContent = hinweis || '';
         Uebersicht.zeigen(offen, $('#uebersichtInhalt'), geaendert, wechseln);
+        blattZeigen();
         $('#mappeUebersicht').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     $('#mappeAlle').addEventListener('click', () => uebersichtZeigen());
@@ -362,6 +407,7 @@ document.addEventListener('DOMContentLoaded', () => {
         $('#mappeUebersicht').hidden = true;
         $('#uebersichtInhalt').textContent = '';
         $('#mappeMeldung').textContent = 'Alle Mappen geschlossen.';
+        blattZeigen();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
@@ -451,13 +497,14 @@ document.addEventListener('DOMContentLoaded', () => {
             // Kann der Browser die Datei doch nicht teilen, wird sie heruntergeladen
             if (teilen) {
                 Mappe.teilen(mappe).then((r) => {
-                    if (r !== 'abgebrochen') e.gesichert = stand;
+                    if (r !== 'abgebrochen') { e.gesichert = stand; blattFertig(); }
                     if (r === 'heruntergeladen') gespeichert();
                 });
                 return;
             }
             Mappe.herunterladen(mappe);
             e.gesichert = stand;
+            blattFertig();
             gespeichert();
         });
     }
@@ -603,6 +650,7 @@ document.addEventListener('DOMContentLoaded', () => {
         mappe = null;
         $('#mappeInhalt').hidden = true;
         $('#mappeMeldung').textContent = 'Mappe geschlossen.';
+        blattZeigen();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 });
