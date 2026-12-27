@@ -50,7 +50,7 @@ OUT = os.path.dirname(os.path.abspath(__file__))
 # Cache-Version: Browser merken sich CSS/JS lange. Wird diese Zahl erhöht, hängt an
 # den Links ein neues "?v=…" und alle Besucher laden die geänderte Datei neu.
 # → Nach jeder Änderung an site.css oder site.js um 1 erhöhen.
-V = 33
+V = 34
 
 # Hauptnavigation oben: (Datei, Beschriftung) – Reihenfolge = Reihenfolge im Menü
 NAV = [("index.html", "Home"), ("projekte.html", "Projekte"), ("chronologie.html", "Chronologie"),
@@ -987,7 +987,7 @@ mappe_seite = """        <!-- ===== SEITENKOPF ===== -->
             <div class="wrap">
                 <span class="kicker">Lernen &amp; Üben</span>
                 <h1>Übemappe</h1>
-                <p class="lead">Übe-Journal aus dem Übe-Timer, Lernstand aus Würfel und Lernlandkarte auf einen Blick, das ganze Schuljahr im Überblick, das Schülergespräch und ein neuer Übeplan für die nächste Woche.</p>
+                <p class="lead">Übe-Journal aus dem Übe-Timer, Lernstand aus Würfel und Lernlandkarte auf einen Blick, das ganze Schuljahr im Überblick, dazu Lektionen mit Auftrag, Schülergespräch und Übeplan.</p>
                 <div class="btns">
                     <label class="btn" for="mappeDatei">📂 Mappe öffnen</label>
                     <input id="mappeDatei" type="file" accept=".json,application/json" hidden>
@@ -1019,6 +1019,11 @@ mappe_seite = """        <!-- ===== SEITENKOPF ===== -->
                 </div>
 
                 <!-- Abschnitte als Aufklapp-Menüs (details/summary); beim Drucken klappt mappe-seite.js alle auf -->
+                <details class="mappe-block" id="blockLektion" open>
+                    <summary><h3>Lektion</h3></summary>
+                    <div id="lektionInhalt"></div>
+                </details>
+
                 <details class="mappe-block" id="blockJahr" open>
                     <summary><h3>Schuljahr im Überblick</h3></summary>
                     <div id="jahrInhalt"></div>
@@ -1035,7 +1040,7 @@ mappe_seite = """        <!-- ===== SEITENKOPF ===== -->
                         <summary>Was schon sitzt</summary>
                         <ol class="mappe-verlauf" id="zieleSitzt"></ol>
                     </details>
-                    <p class="mappe-hinweis">Ändern kannst du den Stand unten im Schülergespräch oder auf der <a href="https://caged.marcscheidegger.ch/landkarte.html">Lernlandkarte</a>: Dort dieselbe Mappe öffnen.</p>
+                    <p class="mappe-hinweis">Ändern kannst du den Stand oben bei der Lektion, unten im Schülergespräch oder auf der <a href="https://caged.marcscheidegger.ch/landkarte.html">Lernlandkarte</a>: Dort dieselbe Mappe öffnen.</p>
                 </details>
 
                 <details class="mappe-block" id="blockTimer" hidden>
@@ -1065,8 +1070,8 @@ mappe_seite = """        <!-- ===== SEITENKOPF ===== -->
                 </details>
 
                 <details class="mappe-block mappe-plan" id="blockPlan">
-                    <summary><h3>Übeplan für die nächste Woche</h3></summary>
-                    <p class="mappe-hinweis">Der Plan kommt in die Mappe. Öffnet die Schülerin oder der Schüler die Mappe im Übe-Timer, ist er dort als Übeprogramm bereit.</p>
+                    <summary><h3>Übeplan</h3></summary>
+                    <p class="mappe-hinweis">Der Plan entsteht aus dem Auftrag der neusten Lektion. Hier kannst du ihn anpassen. Öffnet die Schülerin oder der Schüler die Mappe im Übe-Timer, ist er dort als Übeprogramm bereit.</p>
                     <ol class="plan-zeilen" id="planZeilen"></ol>
                     <div class="btns">
                         <button type="button" class="btn ghost" id="planNeu">＋ Übung</button>
@@ -1077,14 +1082,14 @@ mappe_seite = """        <!-- ===== SEITENKOPF ===== -->
 
                 <div class="mappe-block mappe-weiter">
                     <h3>Mappe zurückgeben</h3>
-                    <p class="mappe-hinweis">Nach Änderungen am Übeplan die Mappe teilen (iPad: WhatsApp, Mail, AirDrop) oder speichern.</p>
+                    <p class="mappe-hinweis">Nach Änderungen die Mappe teilen (iPad: «In Dateien sichern», AirDrop, Mail) oder speichern.</p>
                     <button type="button" class="btn" id="mappeWeitergeben">↗ Mappe teilen</button>
                 </div>
             </div>
         </section>
 """
 page("mappe.html", "Übemappe", "Übemappe ansehen: Übe-Journal und Lernstand aus den Übe-Tools von Marc Scheidegger – nur im Browser, ohne Upload.",
-     mappe_seite, current="lernen.html", skripte=("js/mappe.js", "js/lernziele.js", "js/gespraech.js", "js/mappe-seite.js"))
+     mappe_seite, current="lernen.html", skripte=("js/mappe.js", "js/lernziele.js", "js/gespraech.js", "js/lektion.js", "js/mappe-seite.js"))
 
 # ---------------------------------------------------------------- Seite: Kontakt
 kontakt = f"""        <!-- ===== SEITENKOPF ===== -->

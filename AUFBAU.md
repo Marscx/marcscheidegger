@@ -25,6 +25,7 @@ Darum gilt: **Erzeugte Dateien nie von Hand ändern.** Beim nächsten `python3 b
 | `src/site.tailwind.css` | **Wie** es aussieht | ja |
 | `js/site.js` | Menü, Konzerte ausblenden, Videos, Hörproben, Jukebox | ja |
 | `js/mappe-seite.js` | Die Seite «Übemappe»: öffnen, anzeigen, Übeplan | ja |
+| `js/lektion.js` | Lektion festhalten: Rückblick, Lernziele, Auftrag, Text für Eleno | ja |
 | `js/gespraech.js` | Schülergespräch und Schuljahr-Übersicht in der Übemappe | ja |
 | `js/lernziele.js` | Alle Lernziele der Lernlandkarte | nein, Kopie aus dem Projekt CAGEDSystem |
 | `js/mappe.js` | Lesen, Speichern und Teilen der Mappe | in allen Übe-Tools gleich |
@@ -40,7 +41,7 @@ Darum gilt: **Erzeugte Dateien nie von Hand ändern.** Beim nächsten `python3 b
 3. `build.py`, `project_row`: Wie wird aus einem Eintrag der Liste `P` eine Band-Darstellung?
 4. `js/site.js`: kurz und gut zum Einstieg ins JavaScript.
 5. `konzerte.py`: Termine aus einer fremden Seite herauslesen.
-6. `js/mappe-seite.js` und `js/gespraech.js`: der anspruchsvollste Teil.
+6. `js/mappe-seite.js`, `js/lektion.js` und `js/gespraech.js`: der anspruchsvollste Teil.
 
 ## Wie die Übemappe funktioniert
 
@@ -50,6 +51,7 @@ den Server.
 
 ```
 Datei wählen  →  mappe.js prüft sie  →  mappe-seite.js zeigt Journal, Würfel und Übeplan
+                                     →  lektion.js zeigt das Formular der Lektion
                                      →  gespraech.js zeigt Schuljahr und Schülergespräch
 ```
 

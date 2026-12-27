@@ -21,6 +21,7 @@
 @source "../build.py";
 @source "../js/site.js";
 @source "../js/mappe-seite.js";
+@source "../js/lektion.js";
 
 /* ---------- 2. Farben und Grundwerte ---------- */
 @theme {
@@ -495,6 +496,21 @@
     .handlungen-box { @apply mb-3 grid gap-2; }
     .handlung { @apply grid items-start gap-2; grid-template-columns: minmax(8rem, 1fr) minmax(12rem, 2fr) 8rem auto; }
     @media (max-width: 760px) { .handlung { grid-template-columns: 1fr auto; } .handlung .massnahme, .handlung .bis { grid-column: 1; } .handlung .plan-weg { grid-column: 2; grid-row: 1; } }
+    /* Lektion festhalten (js/lektion.js) */
+    .lk-kopf { @apply mb-6 flex flex-wrap items-center gap-3; }
+    .lk-oben { @apply flex flex-wrap items-end gap-4; }
+    .lk-abschnitt { @apply mt-8; }
+    .lk-abschnitt h4 { @apply mt-0 mb-2; }
+    .lk-chips { @apply flex flex-wrap items-center gap-2; }
+    .lk-chip { @apply min-h-10 cursor-pointer border-0 bg-white/5 px-3 py-1.5 text-left text-sm text-night-100 ring-1 ring-white/20 ring-inset hover:ring-akzent-500; }
+    .lk-chip[aria-pressed="true"] { @apply bg-akzent-500 font-semibold text-night-950 ring-akzent-500; }
+    .lk-frage { @apply mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 font-semibold text-white; }
+    .lk-timer { @apply mt-3; }
+    .lk-form .lk-suche { @apply mt-3 mb-3 max-w-md; }
+    .lk-gewaehlt { @apply mt-4; }
+    .lk-gewaehlt:empty { @apply hidden; }
+    .lk-form input + .lk-chips { @apply mt-3; }
+    .lk-text { @apply m-0 mb-5 bg-white/[.03] px-4 py-3 font-sans text-sm whitespace-pre-wrap text-night-100 ring-1 ring-white/10 ring-inset; }
     .btn.ghost.loeschen { @apply mt-8 text-sm text-night-300; }
 
     /* Drucken / PDF: nur die Mappe, hell auf weissem Papier */
@@ -510,7 +526,7 @@
         .mappe-session { break-inside: avoid; }
         .mappe-block { border-color: #c9d4ea !important; }
         .jahr-wahl, .gespraech-reiter, .ziele li .btn, .handlung .plan-weg, .gespraech > .btn, .btn.ghost.loeschen, #gespraechInhalt > .btn { display: none !important; }
-        .gz-karte, .gz-feld, .gz-knoepfe .btn, .gz-wahl button[aria-pressed="false"] { display: none !important; }
+        .lk-kopf, .lk-form, .lk-schluss h4, .lk-schluss .btn, .gz-karte, .gz-feld, .gz-knoepfe .btn, .gz-wahl button[aria-pressed="false"] { display: none !important; }
         .gz-zeile { break-inside: avoid; }
         .kr-kopf { position: static !important; background: #fff !important; }
         .stern { color: #dbe1ee !important; font-size: 14px !important; width: 1.1rem !important; height: 1.1rem !important; }

@@ -6,11 +6,12 @@
 // Liest eine Übemappe-Datei (Format: MAPPE.md in Übe-Timer und Würfel, Code: mappe.js)
 // und zeigt Übe-Journal (Teil "uebetimer"), Lernstand der Akkorde (Teil "wuerfel")
 // und die Lernziele der Lernlandkarte (Teil "lernziele", Liste und Rechnen: lernziele.js).
+// Zuoberst steht das Festhalten der Lektion (Teil "unterricht", Code: lektion.js).
 // Der Übeplan lässt sich bearbeiten und in die Mappe zurückschreiben.
 // Alles passiert nur im Browser; die Mappe wird hier absichtlich NICHT gemerkt
 // (gemeinsam genutzte Geräte, z. B. das Unterrichts-iPad).
 
-// Erst starten, wenn die Seite geladen ist. «Mappe» (mappe.js) und «Gespraech» (gespraech.js)
+// Erst starten, wenn die Seite geladen ist. «Mappe» (mappe.js), «Lektion» (lektion.js) und «Gespraech» (gespraech.js)
 // sind dann bereits da und werden hier benutzt.
 document.addEventListener('DOMContentLoaded', () => {
     // $('#name') findet das Element mit id="name" (eigene Abkürzung, keine fremde Bibliothek).
@@ -25,10 +26,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Akkorde der 1. Lage in der Reihenfolge des Würfels (akkorde.js)
     const AKKORDE = ['C', 'A', 'G', 'E', 'F', 'D', 'Am', 'Em', 'Dm', 'C7', 'A7', 'G7', 'E7', 'D7', 'B7', 'Am7', 'Em7', 'Dm7', 'Bm7'];
-    const TOOL_NAMEN = { uebetimer: 'Übe-Timer', wuerfel: 'Würfel', gespraech: 'Schülergespräch', lernziele: 'Lernlandkarte' };
+    const TOOL_NAMEN = { unterricht: 'Lektionen', uebetimer: 'Übe-Timer', wuerfel: 'Würfel', gespraech: 'Schülergespräch', lernziele: 'Lernlandkarte' };
 
     // Die geöffnete Mappe (null = keine). Sie liegt nur im Arbeitsspeicher.
     let mappe = null;
+    // Inhalt beim Öffnen bzw. letzten Speichern. Weicht er ab, gibt es ungespeicherte Änderungen.
+    let gesichert = '';
+    const inhalt = () => (mappe ? JSON.stringify([mappe.name, mappe.tools]) : '');
+    const verlierenOk = (frage) => inhalt() === gesichert || confirm(`${frage} Die Änderungen an der offenen Mappe sind noch nicht gespeichert und gehen verloren.`);
 
     // ---------- Zeit und Datum ----------
     // Sekunden → lesbarer Text wie «1 h 05 min», «3 min 20 s» oder «45 s».
@@ -257,6 +262,17 @@ document.addEventListener('DOMContentLoaded', () => {
     function titelZeigen() {
         $('#mappeTitel').textContent = mappe.name ? `Übemappe von ${mappe.name}` : 'Übemappe';
     }
+    // Lektion und Gespräch ändern beide den Lernstand: Danach die anderen Abschnitte nachführen.
+    function lektionZeigen() {
+        Lektion.zeigen(mappe, $('#lektionInhalt'), {
+            ziele: () => { zieleZeigen(mappe.tools.lernziele); gespraechZeigen(); },
+            plan: () => planZeigen(mappe.tools.uebetimer),
+            weitergeben: weitergebenKnopf,
+        });
+    }
+    function gespraechZeigen() {
+        Gespraech.zeigen(mappe, $('#gespraechInhalt'), () => { zieleZeigen(mappe.tools.lernziele); lektionZeigen(); });
+    }
     // Nach dem Öffnen alle Abschnitte füllen. Teile, die in der Mappe fehlen, bleiben versteckt.
     function anzeigen() {
         $('#mappeInhalt').hidden = false;
@@ -273,8 +289,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (mappe.tools.wuerfel) wuerfelZeigen(mappe.tools.wuerfel);
         if (mappe.tools.lernziele) zieleZeigen(mappe.tools.lernziele);
         Gespraech.jahrZeigen(mappe, $('#jahrInhalt'));
-        Gespraech.zeigen(mappe, $('#gespraechInhalt'), () => zieleZeigen(mappe.tools.lernziele));   // Stand im Gespräch geändert: Block «Lernziele» nachführen
+        lektionZeigen();
+        gespraechZeigen();
         planZeigen(mappe.tools.uebetimer);
+        gesichert = inhalt();
         $('#mappeInhalt').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
@@ -285,6 +303,7 @@ document.addEventListener('DOMContentLoaded', () => {
         e.target.value = '';
         if (!datei) return;
         Mappe.oeffnen(datei).then((m) => {
+            if (!verlierenOk('Andere Mappe öffnen?')) return;
             mappe = m;
             $('#mappeMeldung').textContent = '';
             anzeigen();
@@ -293,20 +312,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Kann das Gerät Dateien teilen (iPad, Handy), heisst der Knopf «teilen», sonst «speichern».
     const teilen = Mappe.kannTeilen();
-    const knopf = $('#mappeWeitergeben');
-    knopf.textContent = teilen ? '↗ Mappe teilen' : '⬇ Mappe speichern';
-    knopf.addEventListener('click', () => {
-        if (!mappe) return;
-        const gespeichert = () => {
-            const alt = knopf.textContent;
-            knopf.textContent = 'Gespeichert ✓';
-            setTimeout(() => { knopf.textContent = alt; }, 1800);
-        };
-        // Kann der Browser die Datei doch nicht teilen, wird sie heruntergeladen
-        if (teilen) { Mappe.teilen(mappe).then((r) => { if (r === 'heruntergeladen') gespeichert(); }); return; }
-        Mappe.herunterladen(mappe);
-        gespeichert();
-    });
+    // Macht aus einem Knopf «Mappe teilen» bzw. «Mappe speichern» (unten auf der Seite und bei der Lektion).
+    function weitergebenKnopf(knopf) {
+        knopf.textContent = teilen ? '↗ Mappe teilen' : '⬇ Mappe speichern';
+        knopf.addEventListener('click', () => {
+            if (!mappe) return;
+            const stand = inhalt();
+            const gespeichert = () => {
+                const alt = knopf.textContent;
+                knopf.textContent = 'Gespeichert ✓';
+                setTimeout(() => { knopf.textContent = alt; }, 1800);
+            };
+            // Kann der Browser die Datei doch nicht teilen, wird sie heruntergeladen
+            if (teilen) {
+                Mappe.teilen(mappe).then((r) => {
+                    if (r !== 'abgebrochen') gesichert = stand;
+                    if (r === 'heruntergeladen') gespeichert();
+                });
+                return;
+            }
+            Mappe.herunterladen(mappe);
+            gesichert = stand;
+            gespeichert();
+        });
+    }
+    weitergebenKnopf($('#mappeWeitergeben'));
+    // Vor dem Schliessen des Fensters warnen, wenn noch etwas ungespeichert ist
+    window.addEventListener('beforeunload', (e) => { if (inhalt() !== gesichert) e.preventDefault(); });
 
     // ---------- Mappe als Textdatei (lesbar, z. B. für Mail oder Notizen) ----------
     function mappeText() {
@@ -319,6 +351,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (mappe.geaendert) z.push(`Geändert:  ${tag(mappe.geaendert)}, ${uhr(mappe.geaendert)}`);
         z.push(`Erstellt:  ${tag(new Date())}, ${uhr(new Date())} – marcscheidegger.ch/mappe.html`, '');
 
+        const ltext = Lektion.text(mappe);
+        if (ltext) { titel('LEKTIONEN'); z.push(ltext, ''); }
         z.push(Gespraech.jahrText(mappe));
         const gtext = Gespraech.text(mappe);
         if (gtext) z.push(gtext);
@@ -410,12 +444,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Neue, leere Mappe – z. B. für eine neue Schülerin mit dem ersten Übeplan
     $('#mappeNeu').addEventListener('click', () => {
-        if (mappe && !confirm('Die geöffnete Mappe schliessen und eine neue beginnen? Nicht geteilte Änderungen gehen verloren.')) return;
+        if (!verlierenOk('Neue Mappe beginnen?')) return;
         mappe = Mappe.neu();
         $('#mappeMeldung').textContent = '';
         anzeigen();
-        $('#blockPlan').open = true;
-        $('#planMeldung').textContent = 'Neue Mappe: Name eintragen, Übeplan zusammenstellen, «In die Mappe übernehmen» und dann teilen.';
+        $('#blockLektion').open = true;
         $('#mappeName').focus({ preventScroll: true });
     });
 
@@ -439,7 +472,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     $('#mappeDrucken').addEventListener('click', () => window.print());
     $('#mappeSchliessen').addEventListener('click', () => {
+        if (!verlierenOk('Mappe schliessen?')) return;
         mappe = null;
+        gesichert = '';
         $('#mappeInhalt').hidden = true;
         $('#mappeMeldung').textContent = 'Mappe geschlossen.';
         window.scrollTo({ top: 0, behavior: 'smooth' });
