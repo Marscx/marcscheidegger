@@ -380,6 +380,7 @@ const Lektion = (() => {
 
         // --- Auftrag = Übeplan ---
         const auftrag = abschnitt('Auftrag bis zum nächsten Mal', 'Zwei bis vier Punkte genügen. Der Auftrag kommt auch als Übeplan in die Mappe.');
+        auftrag.classList.add('auftrag');
         const zeilen = el('ol', 'plan-zeilen'), vorschlaege = el('div', 'lk-chips');
         auftrag.append(zeilen, vorschlaege);
         const auftragGeaendert = () => {
@@ -441,11 +442,11 @@ const Lektion = (() => {
         notizen.append(notiz);
 
         // --- Fertig: Text für Eleno, speichern ---
-        const schluss = el('section', 'lk-abschnitt lk-schluss');
+        const schluss = el('section', 'lk-abschnitt lk-schluss'), textBox = el('details', 'mappe-unter');
         const vorschau = el('pre', 'lk-text'), knoepfe = el('div', 'btns');
         const eleno = el('button', 'btn', 'Für Eleno kopieren');
         eleno.type = 'button';
-        eleno.addEventListener('click', () => kopieren(vorschau, eleno));
+        eleno.addEventListener('click', () => { if (!navigator.clipboard) textBox.open = true; kopieren(vorschau, eleno); });
         const speichern = el('button', 'btn');   // Beschriftung und Klick: weitergebenKnopf() in mappe-seite.js
         speichern.type = 'button';
         melden.weitergeben(speichern);
@@ -461,7 +462,8 @@ const Lektion = (() => {
             nochmals();
         });
         knoepfe.append(eleno, speichern);
-        schluss.append(el('h4', '', 'Text für Eleno'), vorschau, knoepfe, loeschen);
+        textBox.append(el('summary', '', 'Text für Eleno ansehen'), vorschau);
+        schluss.append(el('h4', '', 'Fertig?'), knoepfe, textBox, loeschen);
         // Nach jeder Änderung: Text für Eleno nachführen und der Seite Bescheid geben (roter Faden)
         const textZeigen = () => { vorschau.textContent = lektionText(mappe, l); melden.geaendert(); };
 
@@ -496,6 +498,11 @@ const Lektion = (() => {
     // Eine bestimmte Lektion im Formular öffnen (danach zeigen() aufrufen)
     const waehlen = (mappe, l) => { gezeigteMappe = mappe; offen = l; };
 
+    // Die Lektion von heute ins Formular holen; gibt es noch keine, eine beginnen
+    function heute(mappe) {
+        waehlen(mappe, lektionen(mappe).find((l) => l.datum === isoTag(new Date())) || neue(mappe));
+    }
+
     // Die Lektion, die im Formular offen ist, sonst die neuste; null = es gibt noch keine
     const offene = (mappe) => (gezeigteMappe === mappe && lektionen(mappe).includes(offen) && offen) || neuste(mappe);
 
@@ -509,5 +516,5 @@ const Lektion = (() => {
         return l;
     }
 
-    return { zeigen, text, tag, blattDazu, offene, waehlen, liste: lektionen, vorherige, zieleVon, lektionText };
+    return { zeigen, text, tag, blattDazu, offene, waehlen, heute, liste: lektionen, vorherige, zieleVon, lektionText };
 })();

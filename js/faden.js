@@ -7,8 +7,9 @@
 // und speichert selber nichts. Einzig den Stand eines Ziels (neu, dran, sitzt) kann man hier
 // ändern; er steht wie überall im Teil "lernziele".
 //
+// Reiter «Auf einen Blick»: blick() mit Auftrag, Zielen, Abmachungen und Liegengebliebenem.
+// Reiter «Roter Faden»: zeigen() mit
 //   Zahlen            letzte Lektion, Schuljahr, geübt, Aufträge
-//   Jetzt             aktueller Auftrag und Abmachungen aus dem Gespräch
 //   Bereiche          Tabelle: neun Bereiche × letzte Lektionen, ein Punkt = kam vor
 //   Liegen geblieben  Ziele und Aufträge, die nicht weitergehen
 //   Wie weiter        Vorschläge; entscheiden tut die Lehrperson
@@ -111,10 +112,9 @@ const Faden = (() => {
         const alle = Lektion.liste(mappe), gehalten = alle.filter((l) => !l.ausgefallen);
         const st = LERNZIELE.staende(mappe.tools.lernziele), letzte = gehalten.slice(-SPALTEN);
         box.textContent = '';
-        if (!gehalten.length) box.append(el('p', 'mappe-hinweis', 'Der rote Faden entsteht aus den Lektionen. Halte unten die erste fest.'));
+        if (!gehalten.length) box.append(el('p', 'mappe-hinweis', 'Der rote Faden entsteht aus den Lektionen. Halte im Reiter «Lektion» die erste fest.'));
         else {
             zahlen(mappe, box, alle, gehalten);
-            jetzt(mappe, box, gehalten, st);
             tabelle(mappe, box, letzte, melden);
         }
 
@@ -136,7 +136,7 @@ const Faden = (() => {
         };
         abschnitt('liegt', 'Liegen geblieben', liegt(mappe, gehalten, st), gehalten.length > LIEGT_NACH ? 'Nichts, alles ist in Bewegung.' : '');
         abschnitt('weiter', 'Wie weiter?', vorschlaege(mappe, gehalten, st), '');
-        if ([...box.querySelectorAll('h4')].some((h) => h.textContent === 'Wie weiter?')) box.append(el('p', 'mappe-hinweis fd-fuss', 'Vorschläge aus Gespräch und Lernlandkarte. Was du auf «dran» setzt, steht unten bei der Lektion zur Auswahl.'));
+        if ([...box.querySelectorAll('h4')].some((h) => h.textContent === 'Wie weiter?')) box.append(el('p', 'mappe-hinweis fd-fuss', 'Vorschläge aus Gespräch und Lernlandkarte. Was du auf «dran» setzt, steht in der Lektion zur Auswahl.'));
 
         if (fokus) {
             const b = [...box.querySelectorAll('[data-k]')].find((x) => x.dataset.k === fokus);
@@ -193,15 +193,58 @@ const Faden = (() => {
         box.append(d);
     }
 
-    // Aktueller Auftrag und was im Gespräch abgemacht ist und noch nicht sitzt
-    function jetzt(mappe, box, gehalten, st) {
-        const l = gehalten.slice().reverse().find((x) => x.auftrag.some((a) => a.thema.trim())), g = gespraech(mappe);
-        const ul = el('ul', 'fd-jetzt');
-        const punkt = (titel, text) => { const li = el('li'); li.append(el('b', '', titel), el('span', '', text)); ul.append(li); };
-        if (l) punkt(`Auftrag vom ${lang(l.datum)}`, l.auftrag.filter((a) => a.thema.trim()).map((a) => `${a.thema.trim()} (${a.minuten} min)`).join(', '));
+    // ---------- Auf einen Blick ----------
+    // tun.lektion(): Lektion von heute · tun.zu(reiter): anderen Reiter zeigen · tun.wuerfel(ids): Lernwürfel füllen
+    function blick(mappe, box, tun) {
+        const gehalten = Lektion.liste(mappe).filter((l) => !l.ausgefallen), st = LERNZIELE.staende(mappe.tools.lernziele);
+        const neuste = gehalten[gehalten.length - 1], heute = isoTag(new Date());
+        box.textContent = '';
+        const knopf = (text, cls, klick) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', klick); return b; };
+
+        // Oben: wann war die letzte Lektion, und der Einstieg in die heutige
+        const oben = el('div', 'bl-oben'), tage = neuste ? tageSeit(neuste) : null;
+        oben.append(el('p', '', !neuste ? 'Noch keine Lektion festgehalten.' : 'Letzte Lektion: ' + (tage <= 0 ? 'heute' : tage === 1 ? 'gestern' : `vor ${tage} Tagen`)),
+            knopf(Lektion.liste(mappe).some((l) => l.datum === heute) ? 'Lektion von heute öffnen' : '＋ Lektion von heute beginnen', 'btn', tun.lektion));
+        box.append(oben);
+
+        // Links Auftrag und Abmachungen, rechts was dran ist und was liegen geblieben ist
+        const raster = el('div', 'bl-raster'), spalten = [el('div'), el('div')];
+        raster.append(...spalten);
+        box.append(raster);
+        // Eine Karte. zeilen: [ [Text, Zusatz, Link] ]
+        const karte = (cls, titel, zusatz, zeilen, leer, ...knoepfe) => {
+            const k = el('section', 'bl-karte ' + cls), ul = el('ul');
+            k.append(el('h3', '', titel));
+            if (zusatz) k.append(el('p', 'bl-zusatz', zusatz));
+            zeilen.forEach(([text, rechts, link]) => {
+                const li = el('li'), t = el(link ? 'a' : 'span', 'bl-text', text);
+                if (link) { t.href = link; t.target = '_blank'; t.rel = 'noopener'; }
+                li.append(t);
+                if (rechts) li.append(el('small', '', rechts));
+                ul.append(li);
+            });
+            k.append(zeilen.length ? ul : el('p', 'mappe-hinweis', leer));
+            if (knoepfe.length) { const d = el('div', 'bl-knoepfe'); d.append(...knoepfe); k.append(d); }
+            spalten[['auftrag', 'abgemacht'].includes(cls) ? 0 : 1].append(k);
+        };
+        const zielZeile = (z, rechts) => [z.name, rechts, `${LANDKARTE}?ziel=${z.id}`];
+
+        const l = gehalten.slice().reverse().find((x) => x.auftrag.some((a) => (a.thema || '').trim()));
+        const punkte = l ? l.auftrag.filter((a) => (a.thema || '').trim()) : [];
+        karte('auftrag', 'Auftrag', l ? `vom ${lang(l.datum)}, zusammen ${punkte.reduce((s, a) => s + (a.minuten || 0), 0)} min` : '',
+            punkte.map((a) => [a.thema.trim(), `${a.minuten} min`]), 'Noch kein Auftrag. Du gibst ihn in der Lektion.');
+
+        const dran = LERNZIELE.mitStand(st, 'dran'), ZEILEN = 6;
+        const wuerfeln = dran.length ? [knopf('🎲 Damit würfeln', 'btn ghost klein', () => tun.wuerfel(dran.map((z) => z.id)))] : [];
+        karte('dran', 'Das ist dran', '', dran.slice(0, ZEILEN).map((z) => zielZeile(z, `Stufe ${z.stufe}`)).concat(dran.length > ZEILEN ? [[`und ${dran.length - ZEILEN} weitere`]] : []),
+            'Noch kein Ziel. Was du in der Lektion wählst, steht danach hier.', ...wuerfeln);
+
+        const g = gespraech(mappe);
         const offen = g ? (g.handlungen || []).filter((h) => !(h.kennung && st[h.kennung] && st[h.kennung].stand === 'sitzt')) : [];
-        if (offen.length) punkt(`Abgemacht am ${lang(g.datum)}`, offen.map((h) => (h.ziel || 'Ziel') + (h.bis ? ` (bis ${h.bis})` : '')).join(', '));
-        if (ul.children.length) box.append(ul);
+        if (offen.length) karte('abgemacht', 'Abgemacht', `im Gespräch vom ${lang(g.datum)}`, offen.map((h) => [h.ziel || 'Ziel', h.bis ? `bis ${h.bis}` : '']), '');
+
+        const liegen = liegt(mappe, gehalten, st);
+        if (liegen.length) karte('liegt', 'Liegen geblieben', '', liegen.slice(0, 4).map((x) => (x.ziel ? zielZeile(x.ziel, '') : [x.thema, ''])), '', knopf('Mehr im roten Faden', 'btn ghost klein', () => tun.zu('faden')));
     }
 
     // Bereiche × Lektionen. Ein Punkt = der Bereich kam vor, eine Linie = auch in der Lektion davor.
@@ -270,5 +313,5 @@ const Faden = (() => {
         };
     }
 
-    return { zeigen, kurz };
+    return { zeigen, blick, kurz };
 })();

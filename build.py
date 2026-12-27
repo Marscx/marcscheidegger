@@ -50,7 +50,7 @@ OUT = os.path.dirname(os.path.abspath(__file__))
 # Cache-Version: Browser merken sich CSS/JS lange. Wird diese Zahl erhöht, hängt an
 # den Links ein neues "?v=…" und alle Besucher laden die geänderte Datei neu.
 # → Nach jeder Änderung an site.css oder site.js um 1 erhöhen.
-V = 42
+V = 43
 
 # Hauptnavigation oben: (Datei, Beschriftung) – Reihenfolge = Reihenfolge im Menü
 NAV = [("index.html", "Home"), ("projekte.html", "Projekte"), ("chronologie.html", "Chronologie"),
@@ -727,7 +727,7 @@ def band_card(slug, name, img, text):
 LEHRPLAN = "https://caged.marcscheidegger.ch/landkarte.html"
 BAUKASTEN = "https://caged.marcscheidegger.ch/baukasten.html"
 TIMER = "https://uebetimer.marcscheidegger.ch/"
-WUERFEL = "https://zufall.marcscheidegger.ch/"
+WUERFEL = "https://caged.marcscheidegger.ch/wuerfel.html"
 WEG = [
     ("Lehrplan", "Lernlandkarte",
      "Was man auf der Gitarre lernen kann: 155 Lernziele in fünf Stufen und neun Bereichen. Such dir aus, was dich interessiert oder was dein Stück braucht.",
@@ -735,8 +735,8 @@ WEG = [
     ("Arbeitsblatt", "Baukasten",
      "Griffbilder, Kadenzen, Skalen, Muster und Stücke zu einem eigenen Blatt zusammenstellen. Zum Drucken oder zum Draufschreiben am Tablet.",
      [("Blatt zusammenstellen", BAUKASTEN)]),
-    ("Üben", "Übe-Timer und Würfel",
-     "Der Übe-Timer führt durch dein Übeprogramm. Der Würfel bringt Abwechslung: Töne, Akkorde und Formen per Zufall.",
+    ("Üben", "Übe-Timer und Lernwürfel",
+     "Der Übe-Timer führt durch dein Übeprogramm. Der Lernwürfel bringt Abwechslung: Du füllst ihn mit Lernzielen und würfelst, was du übst.",
      [("Übe-Timer öffnen", TIMER), ("Würfel öffnen", WUERFEL)]),
     ("Festhalten", "Übemappe",
      "Lektionen, Lernstand, Arbeitsblätter und Übeplan in einer einzigen Datei. Sie gehört dir, nichts liegt auf einem Server.",
@@ -778,12 +778,6 @@ WEG_KARTEN = "\n".join(weg_karte(i, *w) for i, w in enumerate(WEG))
 # Weitere Werkzeuge auf der Lernen-Seite, als schlichte Liste in Gruppen.
 # (Gruppe, [(Name, Link, Text), …])
 WERKZEUGE = [
-    ("Fertige Arbeitsblätter", [
-        ("Kadenz-Blatt", "https://caged.marcscheidegger.ch/kadenz.html", "Kadenzen in jeder Tonart, auch als MusicXML oder Playalong für iReal Pro"),
-        ("Formen-Blatt", "https://caged.marcscheidegger.ch/formen.html", "CAGED-Formen, Powerchords, Barré-Akkorde und Fingersätze"),
-        ("Lese-Blatt", "https://caged.marcscheidegger.ch/lesen.html", "Rhythmus-Kärtli, Übungszeilen und Noten-Wörter, jedes Mal neu"),
-        ("Gitarre nach Stufen", "https://caged.marcscheidegger.ch/stufen.html", "Themen der Stufen 1 bis 3 als Griffbild, TAB und Noten"),
-    ]),
     ("Sehen und hören", [
         ("Instrumentengrafiken", "https://caged.marcscheidegger.ch/", "Töne auf Gitarre, Ukulele und Keyboard anklicken und als Bild speichern"),
         ("Hörkäfer", "https://hoerkaefer.marcscheidegger.ch/", "Ein Spiel fürs Gehör, am besten mit Kopfhörer"),
@@ -793,6 +787,17 @@ WERKZEUGE = [
         ("Digitale Werkzeuge", "https://digi.marcscheidegger.ch/", "Schritt für Schritt: Noteflight, Moises, DaVinci Resolve und mehr"),
         ("Noteflight", "https://marcscheidegger.sites.noteflight.com/home", "Noten schreiben im Browser"),
     ]),
+]
+
+# Tool-History: frühere Werkzeuge. Sie laufen unter ihren alten Links weiter, stehen aber nur noch hier,
+# zugeklappt unten auf der Lernen-Seite.
+TOOL_HISTORY = [
+    ("Würfel (erste Fassung)", "https://zufall.marcscheidegger.ch/", "Töne, Chromatik, Akkorde und CAGED-Formen per Zufall. Heute: Lernwürfel"),
+    ("Kadenz-Blatt", "https://caged.marcscheidegger.ch/kadenz.html", "Kadenzen in jeder Tonart, auch als MusicXML oder Playalong für iReal Pro"),
+    ("Formen-Blatt", "https://caged.marcscheidegger.ch/formen.html", "CAGED-Formen, Powerchords, Barré-Akkorde und Fingersätze"),
+    ("Lese-Blatt", "https://caged.marcscheidegger.ch/lesen.html", "Rhythmus-Kärtli, Übungszeilen und Noten-Wörter, jedes Mal neu"),
+    ("Gitarre nach Stufen", "https://caged.marcscheidegger.ch/stufen.html", "Themen der Stufen 1 bis 3 als Griffbild, TAB und Noten"),
+    ("Alle Arbeitsblätter", "https://caged.marcscheidegger.ch/blatt.html", "Liste der einzelnen fertigen Blätter"),
 ]
 
 def werkzeug_gruppe(titel, eintraege):
@@ -981,6 +986,19 @@ lernen = f"""        <!-- ===== SEITENKOPF: Text links, Porträt rechts ===== --
                 </div>
             </div>
         </section>
+
+        <!-- ===== TOOL-HISTORY: frühere Werkzeuge (Liste TOOL_HISTORY), zugeklappt ===== -->
+        <section class="section" id="tool-history">
+            <div class="wrap">
+                <details class="mappe-block">
+                    <summary><h3>Tool-History</h3></summary>
+                    <p class="mappe-hinweis">Frühere Werkzeuge. Ihre Links funktionieren weiter, das meiste davon findest du heute im Baukasten, auf der Lernlandkarte und im Lernwürfel.</p>
+                    <ul class="werkzeuge">
+{chr(10).join(f'                        <li><a href="{u}">{E(n)}</a><span>{E(x)}</span></li>' for n, u, x in TOOL_HISTORY)}
+                    </ul>
+                </details>
+            </div>
+        </section>
 """
 page("lernen.html", "Lernen", "Gitarre lernen mit Marc Scheidegger: Lehrplan mit 155 Lernzielen, Arbeitsblatt-Baukasten, Übe-Timer, Würfel und Übemappe – kostenlos im Browser.", lernen)
 
@@ -991,14 +1009,14 @@ page("lernen.html", "Lernen", "Gitarre lernen mit Marc Scheidegger: Lehrplan mit
 # (Titel, Text (HTML), Bild, Bildbeschreibung)
 SCHRITTE = [
     ("Mappe öffnen und zurückschauen",
-     """Öffne die Datei auf der Seite <a href="mappe.html">Übemappe</a>, beim ersten Mal mit «＋ Neue Mappe». Der rote Faden zeigt, welche Bereiche in den letzten Lektionen vorkamen, was liegen geblieben ist und was als Nächstes passen könnte.""",
-     "faden", "Übemappe mit dem roten Faden: Zahlen zu den Lektionen und eine Tabelle der Bereiche über neun Lektionen"),
+     """Öffne die Datei auf der Seite <a href="mappe.html">Übemappe</a>, beim ersten Mal mit «＋ Neue Mappe». «Auf einen Blick» zeigt Auftrag, laufende Ziele und was liegen geblieben ist. Unter «Roter Faden» siehst du den Verlauf und Vorschläge, wie es weitergehen könnte.""",
+     "faden", "Übemappe, Reiter «Auf einen Blick»: Karten mit Auftrag, was dran ist und was liegen geblieben ist"),
     ("Lernziel wählen",
-     f"""Tippe auf «＋ Neue Lektion» und wähle, woran ihr heute arbeitet. Alle Lernziele mit Beschreibung stehen auf der <a href="{LEHRPLAN}">Lernlandkarte</a>. Der Stand hat nur drei Stufen: neu, dran, sitzt.""",
+     f"""Tippe auf «＋ Lektion von heute beginnen» und wähle, woran ihr heute arbeitet. Alle Lernziele mit Beschreibung stehen auf der <a href="{LEHRPLAN}">Lernlandkarte</a>. Der Stand hat nur drei Stufen: neu, dran, sitzt.""",
      "lehrplan", "Lernlandkarte: Tabelle mit neun Bereichen und fünf Stufen, in jedem Feld die Anzahl Lernziele"),
     ("Arbeitsblatt dazunehmen",
-     f"""Zu gut der Hälfte der Lernziele gibt es ein fertiges Blatt: «＋ Arbeitsblatt» öffnet es im <a href="{BAUKASTEN}">Baukasten</a> in einem neuen Tab. Dort passt du es an, etwa Tonart, Lage oder Grösse, oder nimmst weitere Module dazu.""",
-     "baukasten", "Arbeitsblatt-Baukasten: links die Module, rechts die Vorschau mit Griffbildern einer Kadenz"),
+     f"""Zu gut der Hälfte der Lernziele gibt es ein fertiges Blatt: «＋ Arbeitsblatt» öffnet es im <a href="{BAUKASTEN}">Baukasten</a> in einem neuen Tab. Dort passt du es an, etwa Tonart, Lage oder Grösse, oder nimmst weitere Module dazu: Griffbilder, Schlagmuster, Zupfmuster und TAB zeichnest du dort selber.""",
+     "baukasten", "Arbeitsblatt-Baukasten: links die Module zum Zeichnen und Einstellen, rechts die Vorschau mit Griffbildern einer Kadenz"),
     ("Draufschreiben und in die Mappe legen",
      """Mit «Schreiben» notierst du von Hand auf das Blatt, mit Stift, Finger oder Maus. «In die Mappe» legt es samt Handschrift zur Lektion. Hast du das Blatt ohne Mappe begonnen, wählst du sie dann aus. Lass den Tab mit der Mappe offen, bis sie gespeichert ist. In der nächsten Stunde arbeitet ihr am gleichen Blatt weiter.""",
      "blatt", "Arbeitsblatt mit Griffbildern, ein Akkord ist von Hand rot eingekreist, unten die Leiste mit Stift und Farben"),
@@ -1056,7 +1074,7 @@ anleitung = f"""        <!-- ===== SEITENKOPF: das Konzept ===== -->
                 <ol class="kurz">
                     <li><b>Ziel wählen.</b> Auf der <a href="{LEHRPLAN}">Lernlandkarte</a> eine Stufe und einen Bereich antippen und aussuchen, was dich reizt.</li>
                     <li><b>Blatt öffnen.</b> Viele Lernziele haben ein Arbeitsblatt zum Drucken oder zum Üben am Bildschirm.</li>
-                    <li><b>Üben.</b> Hast du eine Mappe von deiner Lehrperson, öffne sie im <a href="{TIMER}">Übe-Timer</a>: Dein Übeplan ist dann schon da. Für Abwechslung sorgt der <a href="{WUERFEL}">Würfel</a>.</li>
+                    <li><b>Üben.</b> Hast du eine Mappe von deiner Lehrperson, öffne sie im <a href="{TIMER}">Übe-Timer</a>: Dein Übeplan ist dann schon da. Für Abwechslung sorgt der <a href="{WUERFEL}">Lernwürfel</a>.</li>
                     <li><b>Festhalten.</b> Setze auf der Lernlandkarte, was dran ist und was sitzt, und speichere deine Mappe.</li>
                 </ol>
             </div>
@@ -1074,13 +1092,13 @@ anleitung = f"""        <!-- ===== SEITENKOPF: das Konzept ===== -->
                         <h3>Übemappe</h3>
                         <p>Eine Datei pro Schülerin oder Schüler, mit Lektionen, Lernstand, Arbeitsblättern, Übeplan und Übe-Journal.</p>
                         <p><b>Name:</b> <span class="dateiname">Uebemappe-Name-Datum.json</span></p>
-                        <p><b>Öffnen:</b> auf der Seite <a href="mappe.html">Übemappe</a>, auf der Lernlandkarte, im Übe-Timer und im Würfel, immer mit «Mappe öffnen».</p>
+                        <p><b>Öffnen:</b> auf der Seite <a href="mappe.html">Übemappe</a>, auf der Lernlandkarte, im Übe-Timer und im Lernwürfel, immer mit «Mappe öffnen».</p>
                     </div></div>
                     <div class="card datei"><div class="body">
                         <h3>Blattdatei</h3>
                         <p>Ein einzelnes Arbeitsblatt, das sich weiterbearbeiten lässt, samt Handschrift und Ausschnitten. Du brauchst sie nur, wenn du ein Blatt ohne Mappe aufbewahren willst.</p>
-                        <p><b>Sichern:</b> im Baukasten mit «Als Datei sichern».</p>
-                        <p><b>Öffnen:</b> im Baukasten mit «Datei öffnen» oder in einer Lektion mit «＋ Gesicherte Blattdatei».</p>
+                        <p><b>Sichern:</b> im Baukasten unter «Mein Blatt», «Datei und Vorlagen».</p>
+                        <p><b>Öffnen:</b> am gleichen Ort oder in einer Lektion mit «＋ Gesicherte Blattdatei».</p>
                     </div></div>
                     <div class="card datei"><div class="body">
                         <h3>PDF</h3>
@@ -1116,7 +1134,7 @@ mappe_seite = """        <!-- ===== SEITENKOPF ===== -->
             <div class="wrap">
                 <span class="kicker">Lernen &amp; Üben</span>
                 <h1>Übemappe</h1>
-                <p class="lead">Übe-Journal aus dem Übe-Timer, Lernstand aus Würfel und Lernlandkarte auf einen Blick, das ganze Schuljahr im Überblick, dazu Lektionen mit Auftrag, Schülergespräch und Übeplan.</p>
+                <p class="lead">Auf einen Blick, was dran ist. Dazu Lektionen, Übeplan, roter Faden und Schülergespräch.</p>
                 <div class="btns">
                     <label class="btn" for="mappeDatei">📂 Mappe öffnen</label>
                     <input id="mappeDatei" type="file" accept=".json,application/json" multiple hidden>
@@ -1151,44 +1169,91 @@ mappe_seite = """        <!-- ===== SEITENKOPF ===== -->
         </section>
 
         <!-- ===== INHALT DER MAPPE (wird von js/mappe-seite.js gefüllt) ===== -->
+        <!-- Fünf Reiter, immer nur einer sichtbar (reiterZeigen in mappe-seite.js). Beim Drucken stehen alle untereinander. -->
         <section class="section mappe-seite" id="mappeInhalt" hidden>
             <div class="wrap">
                 <div class="mappe-kopf">
                     <div>
-                        <span class="kicker">Mappe</span>
+                        <button type="button" class="mappe-zurueck mappe-aktionen" id="mappeAlle" hidden>← Alle Mappen</button>
                         <h2 id="mappeTitel">Übemappe</h2>
                         <p id="mappeInfo" class="mappe-info"></p>
-                        <label class="mappe-name">Name <span>(freiwillig)</span>
-                            <input id="mappeName" type="text" maxlength="40" placeholder="z. B. Vorname" autocomplete="off">
-                        </label>
                     </div>
-                    <div class="btns mappe-aktionen">
-                        <button type="button" class="btn ghost" id="mappeAlle" hidden>← Alle Mappen</button>
-                        <button type="button" class="btn ghost" id="alleAuf">Alle aufklappen</button>
-                        <button type="button" class="btn ghost" id="mappeText">⬇ Als Text</button>
-                        <button type="button" class="btn ghost" id="mappeDrucken">Drucken / PDF</button>
-                        <button type="button" class="btn ghost" id="mappeSchliessen">Schliessen</button>
-                    </div>
+                    <!-- Was man selten braucht -->
+                    <details class="mappe-mehr mappe-aktionen" id="mappeMehr">
+                        <summary>Name, Drucken, Schliessen</summary>
+                        <div>
+                            <label class="mappe-name">Name (freiwillig)
+                                <input id="mappeName" type="text" maxlength="40" placeholder="z. B. Vorname" autocomplete="off">
+                            </label>
+                            <button type="button" class="btn ghost klein" id="mappeDrucken">Drucken / PDF</button>
+                            <button type="button" class="btn ghost klein" id="mappeText">⬇ Als Text</button>
+                            <button type="button" class="btn ghost klein" id="mappeSchliessen">Mappe schliessen</button>
+                        </div>
+                    </details>
                 </div>
 
-                <!-- Abschnitte als Aufklapp-Menüs (details/summary); beim Drucken klappt mappe-seite.js alle auf -->
-                <details class="mappe-block" id="blockFaden" open>
-                    <summary><h3>Roter Faden</h3></summary>
-                    <div id="fadenInhalt"></div>
-                </details>
+                <div class="mappe-leiste">
+                    <div class="mappe-reiter" id="mappeReiter" role="tablist" aria-label="Bereiche der Mappe">
+                        <button type="button" role="tab" id="reiter-blick" aria-controls="tafel-blick">Auf einen Blick</button>
+                        <button type="button" role="tab" id="reiter-lektion" aria-controls="tafel-lektion">Lektion</button>
+                        <button type="button" role="tab" id="reiter-ueben" aria-controls="tafel-ueben">Üben</button>
+                        <button type="button" role="tab" id="reiter-faden" aria-controls="tafel-faden">Roter Faden</button>
+                        <button type="button" role="tab" id="reiter-gespraech" aria-controls="tafel-gespraech">Gespräch</button>
+                    </div>
+                    <button type="button" class="btn klein" id="mappeWeitergeben">↗ Mappe teilen</button>
+                </div>
+                <p class="mappe-ungesichert" id="mappeUngesichert" role="status"></p>
 
-                <details class="mappe-block" id="blockLektion" open>
-                    <summary><h3>Lektion</h3></summary>
+                <!-- 1. Was ist dran? (Faden.blick in faden.js) -->
+                <div class="mappe-tafel" id="tafel-blick" role="tabpanel" aria-labelledby="reiter-blick">
+                    <h3 class="nur-druck">Auf einen Blick</h3>
+                    <div id="blickInhalt"></div>
+                </div>
+
+                <!-- 2. Lektion festhalten (lektion.js) -->
+                <div class="mappe-tafel" id="tafel-lektion" role="tabpanel" aria-labelledby="reiter-lektion">
+                    <h3 class="nur-druck">Lektion</h3>
                     <div id="lektionInhalt"></div>
-                </details>
+                </div>
 
-                <details class="mappe-block" id="blockJahr" open>
-                    <summary><h3>Schuljahr im Überblick</h3></summary>
-                    <div id="jahrInhalt"></div>
-                </details>
+                <!-- 3. Üben: Übeplan, Journal aus dem Übe-Timer, Antworten aus dem früheren Würfel -->
+                <div class="mappe-tafel" id="tafel-ueben" role="tabpanel" aria-labelledby="reiter-ueben">
+                    <section class="mappe-block mappe-plan" id="blockPlan">
+                        <h3>Übeplan</h3>
+                    <p class="mappe-hinweis">Der Plan entsteht aus dem Auftrag der neusten Lektion. Hier kannst du ihn anpassen. Öffnet die Schülerin oder der Schüler die Mappe im Übe-Timer, ist er dort als Übeprogramm bereit.</p>
+                    <ol class="plan-zeilen" id="planZeilen"></ol>
+                    <div class="btns">
+                        <button type="button" class="btn ghost" id="planNeu">＋ Übung</button>
+                        <button type="button" class="btn" id="planUebernehmen">In die Mappe übernehmen</button>
+                    </div>
+                    <p class="mappe-meldung" id="planMeldung" role="status"></p>
+                    </section>
+                    <section class="mappe-block" id="blockTimer" hidden>
+                        <h3>Journal aus dem Übe-Timer</h3>
+                    <div class="mappe-zahlen" id="timerZahlen"></div>
+                    <div class="mappe-wochen" id="timerWochen" aria-label="Übezeit pro Woche"></div>
+                    <details class="mappe-unter" id="timerSessionsBox">
+                        <summary id="timerSessionsTitel">Alle Übesessions</summary>
+                        <div id="timerSessions"></div>
+                    </details>
+                    </section>
+                    <details class="mappe-block" id="blockWuerfel" hidden>
+                        <summary><h3>Akkorde der 1. Lage (früherer Würfel)</h3></summary>
+                    <div class="mappe-zahlen" id="wuerfelZahlen"></div>
+                    <div class="mappe-akkorde" id="wuerfelAkkorde"></div>
+                    <details class="mappe-unter">
+                        <summary>Letzte Antworten</summary>
+                        <ol class="mappe-verlauf" id="wuerfelVerlauf"></ol>
+                    </details>
+                    </details>
+                </div>
 
-                <details class="mappe-block" id="blockZiele" hidden>
-                    <summary><h3>Lernlandkarte: Lernziele</h3></summary>
+                <!-- 4. Roter Faden und Lernstand -->
+                <div class="mappe-tafel" id="tafel-faden" role="tabpanel" aria-labelledby="reiter-faden">
+                    <h3 class="nur-druck">Roter Faden</h3>
+                    <section class="mappe-block" id="fadenInhalt"></section>
+                    <details class="mappe-block" id="blockZiele" hidden>
+                        <summary><h3>Lernstand nach Bereich</h3></summary>
                     <div class="mappe-zahlen" id="zieleZahlen"></div>
                     <h4>Das ist dran</h4>
                     <ol class="mappe-verlauf" id="zieleDran"></ol>
@@ -1198,50 +1263,21 @@ mappe_seite = """        <!-- ===== SEITENKOPF ===== -->
                         <summary>Was schon sitzt</summary>
                         <ol class="mappe-verlauf" id="zieleSitzt"></ol>
                     </details>
-                    <p class="mappe-hinweis">Ändern kannst du den Stand oben bei der Lektion, unten im Schülergespräch oder auf der <a href="https://caged.marcscheidegger.ch/landkarte.html">Lernlandkarte</a>: Dort dieselbe Mappe öffnen.</p>
-                </details>
-
-                <details class="mappe-block" id="blockTimer" hidden>
-                    <summary><h3>Übe-Timer: Journal</h3></summary>
-                    <div class="mappe-zahlen" id="timerZahlen"></div>
-                    <div class="mappe-wochen" id="timerWochen" aria-label="Übezeit pro Woche"></div>
-                    <details class="mappe-unter" id="timerSessionsBox">
-                        <summary id="timerSessionsTitel">Alle Übesessions</summary>
-                        <div id="timerSessions"></div>
+                    <p class="mappe-hinweis">Ändern kannst du den Stand in der Lektion, im Schülergespräch oder auf der <a href="https://caged.marcscheidegger.ch/landkarte.html">Lernlandkarte</a>: Dort dieselbe Mappe öffnen.</p>
                     </details>
-                </details>
+                </div>
 
-                <details class="mappe-block" id="blockWuerfel" hidden>
-                    <summary><h3>Würfel: Akkorde der 1. Lage</h3></summary>
-                    <div class="mappe-zahlen" id="wuerfelZahlen"></div>
-                    <div class="mappe-akkorde" id="wuerfelAkkorde"></div>
-                    <details class="mappe-unter">
-                        <summary>Letzte Antworten</summary>
-                        <ol class="mappe-verlauf" id="wuerfelVerlauf"></ol>
-                    </details>
-                </details>
-
-                <details class="mappe-block gespraech" id="blockGespraech">
-                    <summary><h3>Schülergespräch</h3></summary>
+                <!-- 5. Schülergespräch und Schuljahr -->
+                <div class="mappe-tafel" id="tafel-gespraech" role="tabpanel" aria-labelledby="reiter-gespraech">
+                    <section class="mappe-block gespraech" id="blockGespraech">
+                        <h3>Schülergespräch</h3>
                     <p class="mappe-hinweis">Zurückschauen, einschätzen, wünschen, abmachen. Grundlage sind die Lernziele der <a href="https://caged.marcscheidegger.ch/landkarte.html">Lernlandkarte</a>. Keine Noten.</p>
                     <div id="gespraechInhalt"></div>
-                </details>
-
-                <details class="mappe-block mappe-plan" id="blockPlan">
-                    <summary><h3>Übeplan</h3></summary>
-                    <p class="mappe-hinweis">Der Plan entsteht aus dem Auftrag der neusten Lektion. Hier kannst du ihn anpassen. Öffnet die Schülerin oder der Schüler die Mappe im Übe-Timer, ist er dort als Übeprogramm bereit.</p>
-                    <ol class="plan-zeilen" id="planZeilen"></ol>
-                    <div class="btns">
-                        <button type="button" class="btn ghost" id="planNeu">＋ Übung</button>
-                        <button type="button" class="btn" id="planUebernehmen">In die Mappe übernehmen</button>
-                    </div>
-                    <p class="mappe-meldung" id="planMeldung" role="status"></p>
-                </details>
-
-                <div class="mappe-block mappe-weiter">
-                    <h3>Mappe zurückgeben</h3>
-                    <p class="mappe-hinweis">Nach Änderungen die Mappe teilen (iPad: «In Dateien sichern», AirDrop, Mail) oder speichern.</p>
-                    <button type="button" class="btn" id="mappeWeitergeben">↗ Mappe teilen</button>
+                    </section>
+                    <details class="mappe-block" id="blockJahr">
+                        <summary><h3>Schuljahr im Überblick</h3></summary>
+                        <div id="jahrInhalt"></div>
+                    </details>
                 </div>
             </div>
         </section>
@@ -1316,7 +1352,7 @@ datenschutz = """        <!-- ===== DATENSCHUTZERKLÄRUNG ===== -->
                 <h2>E-Mail</h2>
                 <p>Wenn du mir per E-Mail schreibst, verwende ich deine Angaben nur, um deine Anfrage zu beantworten. Die Daten werden nicht weitergegeben.</p>
                 <h2>Übe-Tools</h2>
-                <p>Die Übe-Tools auf zufall.marcscheidegger.ch (Würfel), uebetimer.marcscheidegger.ch (Übe-Timer) und caged.marcscheidegger.ch (Instrumentengrafiken) laufen vollständig in deinem Browser. Der Übe-Timer speichert dein Übeprogramm und deine Einstellungen, der Würfel deinen Lernstand bei den Akkorden (gewusst / nicht gewusst) und deine Anzeige-Einstellungen bei den CAGED-Formen, die Lernlandkarte deine geöffnete Übemappe, bis du sie schliesst. Diese Daten liegen nur im Speicher deines Browsers auf deinem Gerät (localStorage) und werden weder an mich noch an Dritte übertragen. Es werden dafür keine Cookies verwendet.</p>
+                <p>Die Übe-Tools auf zufall.marcscheidegger.ch (früherer Würfel), uebetimer.marcscheidegger.ch (Übe-Timer) und caged.marcscheidegger.ch (Lernlandkarte, Baukasten, Lernwürfel, Instrumentengrafiken) laufen vollständig in deinem Browser. Der Übe-Timer speichert dein Übeprogramm und deine Einstellungen, der Lernwürfel seinen Inhalt, der frühere Würfel deinen Lernstand bei den Akkorden (gewusst / nicht gewusst) und deine Anzeige-Einstellungen bei den CAGED-Formen, die Lernlandkarte deine geöffnete Übemappe, bis du sie schliesst. Diese Daten liegen nur im Speicher deines Browsers auf deinem Gerät (localStorage) und werden weder an mich noch an Dritte übertragen. Es werden dafür keine Cookies verwendet.</p>
                 <p>Löschen kannst du diese Daten jederzeit in den Tools selbst (z.&nbsp;B. „Lernstand löschen“) oder in den Einstellungen deines Browsers (Websitedaten löschen). Griffbilder, PNG- und PDF-Dateien werden ebenfalls direkt in deinem Browser erstellt.</p>
                 <h2>Videos</h2>
                 <p>Videos und Hörproben von YouTube, SRF und Apple Music sind so eingebunden, dass beim Besuch der Seite keine Daten an diese Anbieter gehen. Erst wenn du auf ein Video oder eine Hörprobe klickst, wird der Player des Anbieters geladen (YouTube im erweiterten Datenschutzmodus, youtube-nocookie.com). Dabei erhält der Anbieter deine IP-Adresse und es gelten seine Datenschutzbestimmungen.</p>

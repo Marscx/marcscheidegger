@@ -7,8 +7,12 @@
 // und zeigt Übe-Journal (Teil "uebetimer"), Lernstand der Akkorde (Teil "wuerfel")
 // und die Lernziele der Lernlandkarte (Teil "lernziele", Liste und Rechnen: lernziele.js).
 // Es können mehrere Mappen gleichzeitig offen sein; dann gibt es eine Übersicht (uebersicht.js).
-// In einer Mappe steht zuoberst die Übersicht «Roter Faden» (faden.js), dann das Festhalten der Lektion
-// (Teil "unterricht", Code: lektion.js).
+// Eine Mappe hat fünf Reiter, sichtbar ist immer nur einer:
+//   Auf einen Blick   was dran ist: Auftrag, Ziele, Abmachungen (Faden.blick in faden.js)
+//   Lektion           die Lektion festhalten (Teil "unterricht", Code: lektion.js)
+//   Üben              Übeplan und Journal
+//   Roter Faden       Verlauf der letzten Lektionen und Vorschläge (faden.js)
+//   Gespräch          Schülergespräch und Schuljahr (gespraech.js)
 // Der Übeplan lässt sich bearbeiten und in die Mappe zurückschreiben.
 // Alles passiert nur im Browser; die Mappe wird hier absichtlich NICHT gemerkt
 // (gemeinsam genutzte Geräte, z. B. das Unterrichts-iPad).
@@ -28,7 +32,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Akkorde der 1. Lage in der Reihenfolge des Würfels (akkorde.js)
     const AKKORDE = ['C', 'A', 'G', 'E', 'F', 'D', 'Am', 'Em', 'Dm', 'C7', 'A7', 'G7', 'E7', 'D7', 'B7', 'Am7', 'Em7', 'Dm7', 'Bm7'];
-    const TOOL_NAMEN = { unterricht: 'Lektionen', uebetimer: 'Übe-Timer', wuerfel: 'Würfel', gespraech: 'Schülergespräch', lernziele: 'Lernlandkarte' };
 
     // Alle offenen Mappen, z. B. die eines Unterrichtstages: [ { mappe, datei, gesichert } ].
     // Sie liegen nur im Arbeitsspeicher. «gesichert» ist der Inhalt beim ersten Anzeigen bzw. letzten
@@ -267,13 +270,48 @@ document.addEventListener('DOMContentLoaded', () => {
     function titelZeigen() {
         $('#mappeTitel').textContent = mappe.name ? `Übemappe von ${mappe.name}` : 'Übemappe';
     }
-    // Führt etwas aus, das Abschnitte weiter oben neu zeichnet, und hält den Block, in dem man gerade
-    // tippt, an seinem Platz auf dem Bildschirm. Sonst rutscht die Seite unter dem Finger weg.
-    function ohneSprung(block, tun) {
-        const vorher = $(block).getBoundingClientRect().top;
-        tun();
-        const weg = $(block).getBoundingClientRect().top - vorher;
-        if (weg) window.scrollBy({ top: weg, behavior: 'instant' });
+    // ---------- Reiter ----------
+    const REITER = ['blick', 'lektion', 'ueben', 'faden', 'gespraech'];
+    const LERNWUERFEL = 'https://caged.marcscheidegger.ch/wuerfel.html';
+    // Einen Reiter zeigen. hinauf: an den Anfang der Mappe rollen, falls man weiter unten ist.
+    function reiterZeigen(name, hinauf = true) {
+        REITER.forEach((x) => {
+            const an = x === name, knopf = $('#reiter-' + x);
+            knopf.setAttribute('aria-selected', String(an));
+            knopf.tabIndex = an ? 0 : -1;
+            $('#tafel-' + x).classList.toggle('zu', !an);
+        });
+        if (name === 'blick') blickZeigen();
+        ungesichertZeigen();
+        const oben = $('#mappeInhalt').getBoundingClientRect().top;
+        if (hinauf && oben < 0) window.scrollBy({ top: oben, behavior: 'instant' });
+    }
+    REITER.forEach((x, i) => {
+        $('#reiter-' + x).addEventListener('click', () => reiterZeigen(x));
+        // Mit den Pfeiltasten zum nächsten Reiter
+        $('#reiter-' + x).addEventListener('keydown', (e) => {
+            const weiter = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+            if (!weiter) return;
+            e.preventDefault();
+            const ziel = REITER[(i + weiter + REITER.length) % REITER.length];
+            reiterZeigen(ziel);
+            $('#reiter-' + ziel).focus({ preventScroll: true });
+        });
+    });
+    // Hinweis unter den Reitern, solange etwas nicht gespeichert ist
+    function ungesichertZeigen() {
+        const e = eintrag();
+        $('#mappeUngesichert').textContent = e && geaendert(e) ? 'Änderungen noch nicht gespeichert' : '';
+    }
+    ['click', 'change'].forEach((art) => $('#mappeInhalt').addEventListener(art, () => setTimeout(ungesichertZeigen)));
+
+    function blickZeigen() {
+        Faden.blick(mappe, $('#blickInhalt'), {
+            // Heutige Lektion weiterführen oder eine neue beginnen
+            lektion: () => { Lektion.heute(mappe); lektionZeigen(); fadenZeigen(); reiterZeigen('lektion'); },
+            zu: reiterZeigen,
+            wuerfel: (ids) => window.open(`${LERNWUERFEL}#ziele=${ids.join(',')}`, '_blank', 'noopener'),
+        });
     }
     function fadenZeigen() {
         Faden.zeigen(mappe, $('#fadenInhalt'), {
@@ -281,8 +319,7 @@ document.addEventListener('DOMContentLoaded', () => {
             lektion: (l) => {
                 Lektion.waehlen(mappe, l);
                 lektionZeigen();
-                $('#blockLektion').open = true;
-                $('#blockLektion').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                reiterZeigen('lektion');
             },
         });
     }
@@ -290,13 +327,13 @@ document.addEventListener('DOMContentLoaded', () => {
     function lektionZeigen() {
         Lektion.zeigen(mappe, $('#lektionInhalt'), {
             ziele: () => { zieleZeigen(mappe.tools.lernziele); gespraechZeigen(); },
-            geaendert: () => { ohneSprung('#blockLektion', fadenZeigen); blattZeigen(); },
+            geaendert: () => { fadenZeigen(); blattZeigen(); },
             plan: () => planZeigen(mappe.tools.uebetimer),
             weitergeben: weitergebenKnopf,
         });
     }
     function gespraechZeigen() {
-        Gespraech.zeigen(mappe, $('#gespraechInhalt'), () => ohneSprung('#blockGespraech', () => { zieleZeigen(mappe.tools.lernziele); lektionZeigen(); }));
+        Gespraech.zeigen(mappe, $('#gespraechInhalt'), () => { zieleZeigen(mappe.tools.lernziele); lektionZeigen(); });
     }
     // Arbeitsblätter: Kommt eines aus dem Baukasten zurück, liegt es bei der offenen Lektion.
     Blaetter.start({
@@ -331,7 +368,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const lektion = Lektion.blattDazu(mappe, Blaetter.wartendesAblegen(mappe, id));
                 lektionZeigen();
                 blattZeigen(`«${w.titel}» liegt bei der Lektion vom ${Lektion.tag(lektion.datum)}. Speichere die Mappe noch.`);
-                $('#blockLektion').open = true;
+                reiterZeigen('lektion');
             };
             $('#blattText').textContent = `Arbeitsblatt «${w.titel}» ${wohin} legen?` + (da ? ' In dieser Mappe gibt es schon ein Blatt mit diesem Namen.' : '');
             if (da) knopf('Vorhandenes ersetzen', () => ablegen(da.id));
@@ -350,16 +387,13 @@ document.addEventListener('DOMContentLoaded', () => {
         woanders: () => blattZeigen('Deine Mappen sind schon in einem anderen Tab offen. Das Arbeitsblatt wartet dort. Diesen Tab kannst du schliessen.'),
     });
     // Interessen und Abmachungen aus dem Gespräch gehen in die Vorschläge des roten Fadens ein
-    $('#gespraechInhalt').addEventListener('click', () => { if (mappe) ohneSprung('#blockGespraech', fadenZeigen); });
+    $('#gespraechInhalt').addEventListener('click', () => { if (mappe) fadenZeigen(); });
     // Nach dem Öffnen alle Abschnitte füllen. Teile, die in der Mappe fehlen, bleiben versteckt.
     function anzeigen() {
         $('#mappeInhalt').hidden = false;
         titelZeigen();
         $('#mappeName').value = mappe.name || '';
-        const teile = Object.keys(mappe.tools).map((k) => TOOL_NAMEN[k] || k);
-        $('#mappeInfo').textContent = `angelegt ${tag(mappe.erstellt)}` +
-            (mappe.geaendert ? ` · zuletzt geändert ${tag(mappe.geaendert)}, ${uhr(mappe.geaendert)}` : '') +
-            (teile.length ? ` · enthält: ${teile.join(', ')}` : ' · noch leer');
+        $('#mappeInfo').textContent = mappe.geaendert ? `Datei vom ${tag(mappe.geaendert)}, ${uhr(mappe.geaendert)}` : 'Neue Mappe';
         $('#blockTimer').hidden = true;
         $('#blockWuerfel').hidden = true;
         $('#blockZiele').hidden = true;
@@ -377,6 +411,8 @@ document.addEventListener('DOMContentLoaded', () => {
         blattZeigen();
         const e = eintrag();
         if (e.gesichert === undefined) e.gesichert = inhalt(mappe);
+        $('#mappeMehr').open = false;
+        reiterZeigen('blick', false);
         $('#mappeInhalt').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
@@ -483,7 +519,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Kann das Gerät Dateien teilen (iPad, Handy), heisst der Knopf «teilen», sonst «speichern».
     const teilen = Mappe.kannTeilen();
-    // Macht aus einem Knopf «Mappe teilen» bzw. «Mappe speichern» (unten auf der Seite und bei der Lektion).
+    // Macht aus einem Knopf «Mappe teilen» bzw. «Mappe speichern» (in der Leiste oben und bei der Lektion).
     function weitergebenKnopf(knopf) {
         knopf.textContent = teilen ? '↗ Mappe teilen' : '⬇ Mappe speichern';
         knopf.addEventListener('click', () => {
@@ -497,7 +533,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Kann der Browser die Datei doch nicht teilen, wird sie heruntergeladen
             if (teilen) {
                 Mappe.teilen(mappe).then((r) => {
-                    if (r !== 'abgebrochen') { e.gesichert = stand; blattFertig(); }
+                    if (r !== 'abgebrochen') { e.gesichert = stand; blattFertig(); ungesichertZeigen(); }
                     if (r === 'heruntergeladen') gespeichert();
                 });
                 return;
@@ -505,6 +541,7 @@ document.addEventListener('DOMContentLoaded', () => {
             Mappe.herunterladen(mappe);
             e.gesichert = stand;
             blattFertig();
+            ungesichertZeigen();
             gespeichert();
         });
     }
@@ -619,20 +656,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const e = { mappe: Mappe.neu(), datei: '' };
         offen.push(e);
         wechseln(e);
-        $('#blockLektion').open = true;
+        $('#mappeMehr').open = true;
         $('#mappeName').focus({ preventScroll: true });
     });
 
-    // Alle Abschnitte auf- bzw. zuklappen
-    const abschnitte = () => [...document.querySelectorAll('#mappeInhalt details')];
-    $('#alleAuf').addEventListener('click', (e) => {
-        const auf = abschnitte().some((d) => !d.open);
-        abschnitte().forEach((d) => { d.open = auf; });
-        e.currentTarget.textContent = auf ? 'Alle zuklappen' : 'Alle aufklappen';
-    });
-    // Beim Drucken alles aufklappen (zugeklappte Abschnitte würden sonst fehlen), danach wie vorher
+    // Beim Drucken alles zeigen und aufklappen (Zugeklapptes würde sonst fehlen), danach wie vorher.
+    // Die Reiter selber macht das Druck-CSS sichtbar.
+    const abschnitte = () => [...document.querySelectorAll('#mappeInhalt details:not(.mappe-mehr)')];
     let vorDruck = null;
     window.addEventListener('beforeprint', () => {
+        if (mappe) blickZeigen();
         vorDruck = abschnitte().map((d) => d.open);
         abschnitte().forEach((d) => { d.open = true; });
     });
