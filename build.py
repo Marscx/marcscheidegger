@@ -50,7 +50,7 @@ OUT = os.path.dirname(os.path.abspath(__file__))
 # Cache-Version: Browser merken sich CSS/JS lange. Wird diese Zahl erhöht, hängt an
 # den Links ein neues "?v=…" und alle Besucher laden die geänderte Datei neu.
 # → Nach jeder Änderung an site.css oder site.js um 1 erhöhen.
-V = 30
+V = 31
 
 # Hauptnavigation oben: (Datei, Beschriftung) – Reihenfolge = Reihenfolge im Menü
 NAV = [("index.html", "Home"), ("projekte.html", "Projekte"), ("chronologie.html", "Chronologie"),
@@ -979,7 +979,7 @@ lernen = f"""        <!-- ===== SEITENKOPF: Text links, Porträt rechts ===== --
 page("lernen.html", "Lernen", "Übe-Tools von Marc Scheidegger: Würfel, Übe-Timer und Instrumentengrafiken, dazu Online-Kurse und Werkzeuge zum Musik machen.", lernen)
 
 # ---------------------------------------------------------------- Seite: Übemappe
-# Übersicht einer Übemappe (Datei der Schüler/innen aus Übe-Timer und Würfel, Format: MAPPE.md
+# Übersicht einer Übemappe (Datei der Schüler/innen aus Übe-Timer, Würfel und Lernlandkarte, Format: MAPPE.md
 # in den Tools). Die Datei wird nur im Browser gelesen (js/mappe.js, js/mappe-seite.js) –
 # nichts geht an den Server, und nach dem Schliessen der Seite ist nichts mehr gespeichert.
 mappe_seite = """        <!-- ===== SEITENKOPF ===== -->
@@ -987,7 +987,7 @@ mappe_seite = """        <!-- ===== SEITENKOPF ===== -->
             <div class="wrap">
                 <span class="kicker">Lernen &amp; Üben</span>
                 <h1>Übemappe</h1>
-                <p class="lead">Übe-Journal aus dem Übe-Timer und Lernstand aus dem Würfel auf einen Blick, das ganze Schuljahr im Überblick, das Schülergespräch und ein neuer Übeplan für die nächste Woche.</p>
+                <p class="lead">Übe-Journal aus dem Übe-Timer, Lernstand aus Würfel und Lernlandkarte auf einen Blick, das ganze Schuljahr im Überblick, das Schülergespräch und ein neuer Übeplan für die nächste Woche.</p>
                 <div class="btns">
                     <label class="btn" for="mappeDatei">📂 Mappe öffnen</label>
                     <input id="mappeDatei" type="file" accept=".json,application/json" hidden>
@@ -1022,6 +1022,20 @@ mappe_seite = """        <!-- ===== SEITENKOPF ===== -->
                 <details class="mappe-block" id="blockJahr" open>
                     <summary><h3>Schuljahr im Überblick</h3></summary>
                     <div id="jahrInhalt"></div>
+                </details>
+
+                <details class="mappe-block" id="blockZiele" hidden>
+                    <summary><h3>Lernlandkarte: Lernziele</h3></summary>
+                    <div class="mappe-zahlen" id="zieleZahlen"></div>
+                    <h4>Das ist dran</h4>
+                    <ol class="mappe-verlauf" id="zieleDran"></ol>
+                    <h4>Stand nach Bereich</h4>
+                    <ol class="mappe-verlauf" id="zieleBereiche"></ol>
+                    <details class="mappe-unter">
+                        <summary>Was schon sitzt</summary>
+                        <ol class="mappe-verlauf" id="zieleSitzt"></ol>
+                    </details>
+                    <p class="mappe-hinweis">Ändern kannst du den Stand auf der <a href="https://caged.marcscheidegger.ch/landkarte.html">Lernlandkarte</a>: Dort dieselbe Mappe öffnen.</p>
                 </details>
 
                 <details class="mappe-block" id="blockTimer" hidden>
@@ -1070,7 +1084,7 @@ mappe_seite = """        <!-- ===== SEITENKOPF ===== -->
         </section>
 """
 page("mappe.html", "Übemappe", "Übemappe ansehen: Übe-Journal und Lernstand aus den Übe-Tools von Marc Scheidegger – nur im Browser, ohne Upload.",
-     mappe_seite, current="lernen.html", skripte=("js/mappe.js", "js/gespraech.js", "js/mappe-seite.js"))
+     mappe_seite, current="lernen.html", skripte=("js/mappe.js", "js/lernziele.js", "js/gespraech.js", "js/mappe-seite.js"))
 
 # ---------------------------------------------------------------- Seite: Kontakt
 kontakt = f"""        <!-- ===== SEITENKOPF ===== -->
@@ -1139,7 +1153,7 @@ datenschutz = """        <!-- ===== DATENSCHUTZERKLÄRUNG ===== -->
                 <h2>E-Mail</h2>
                 <p>Wenn du mir per E-Mail schreibst, verwende ich deine Angaben nur, um deine Anfrage zu beantworten. Die Daten werden nicht weitergegeben.</p>
                 <h2>Übe-Tools</h2>
-                <p>Die Übe-Tools auf zufall.marcscheidegger.ch (Würfel), uebetimer.marcscheidegger.ch (Übe-Timer) und caged.marcscheidegger.ch (Instrumentengrafiken) laufen vollständig in deinem Browser. Der Übe-Timer speichert dein Übeprogramm und deine Einstellungen, der Würfel deinen Lernstand bei den Akkorden (gewusst / nicht gewusst) und deine Anzeige-Einstellungen bei den CAGED-Formen. Diese Daten liegen nur im Speicher deines Browsers auf deinem Gerät (localStorage) und werden weder an mich noch an Dritte übertragen. Es werden dafür keine Cookies verwendet.</p>
+                <p>Die Übe-Tools auf zufall.marcscheidegger.ch (Würfel), uebetimer.marcscheidegger.ch (Übe-Timer) und caged.marcscheidegger.ch (Instrumentengrafiken) laufen vollständig in deinem Browser. Der Übe-Timer speichert dein Übeprogramm und deine Einstellungen, der Würfel deinen Lernstand bei den Akkorden (gewusst / nicht gewusst) und deine Anzeige-Einstellungen bei den CAGED-Formen, die Lernlandkarte deine geöffnete Übemappe, bis du sie schliesst. Diese Daten liegen nur im Speicher deines Browsers auf deinem Gerät (localStorage) und werden weder an mich noch an Dritte übertragen. Es werden dafür keine Cookies verwendet.</p>
                 <p>Löschen kannst du diese Daten jederzeit in den Tools selbst (z.&nbsp;B. „Lernstand löschen“) oder in den Einstellungen deines Browsers (Websitedaten löschen). Griffbilder, PNG- und PDF-Dateien werden ebenfalls direkt in deinem Browser erstellt.</p>
                 <h2>Videos</h2>
                 <p>Videos und Hörproben von YouTube, SRF und Apple Music sind so eingebunden, dass beim Besuch der Seite keine Daten an diese Anbieter gehen. Erst wenn du auf ein Video oder eine Hörprobe klickst, wird der Player des Anbieters geladen (YouTube im erweiterten Datenschutzmodus, youtube-nocookie.com). Dabei erhält der Anbieter deine IP-Adresse und es gelten seine Datenschutzbestimmungen.</p>

@@ -1,0 +1,220 @@
+// =============================================================================
+// Lernziele: Marcs Stoffplan Gitarre als Liste mit festen Kennungen (Anzeige: landkarte.html und marcscheidegger.ch/mappe.html)
+// =============================================================================
+// EINE Liste für alles, was mit Lernzielen arbeitet: Lernlandkarte, Lerndashboard, später Schülergespräch, Journal und Moodle.
+// Das Original liegt im Projekt CAGEDSystem; die Website hat eine gleiche Kopie (js/lernziele.js). Nach Änderungen dorthin kopieren.
+//
+// Ein Ziel: [Kennung, Stufe, Bereich, kurzer Name, "Ich kann …", Arbeitsblatt (freiwillig)]
+//   Kennung       NIE umbenennen und nie für etwas anderes verwenden: Mappen, Gespräche und Links merken sich nur sie.
+//                 Stufe, Bereich, Name und Text darf man ändern; die Kennung sagt darum nichts über die Stufe.
+//                 Fällt ein Ziel weg, kommt seine Kennung in ALT (mit dem Nachfolger oder ""), nicht in eine neue Zeile.
+//   Arbeitsblatt  Module des Baukastens (module.js), mit « | » getrennt, zum Beispiel "akkorde&liste=C+G | sm_ab".
+//                 Was nicht dasteht, hat den Startwert des Moduls. Beginnt der Text mit «blatt.html» oder «https:», ist es ein gewöhnlicher Link.
+//                 Nur eintragen, was das Ziel wirklich übt. Kein Blatt ist in Ordnung: Vieles lernt man am Instrument oder in der Band.
+
+var LERNZIELE = (function () {
+    "use strict";
+    var STUFEN = [
+        { nr: 1, name: "Einstieg", ziel: "Ich begleite einfache Songs mit offenen Akkorden und spiele erste Riffs." },
+        { nr: 2, name: "Grundstufe", ziel: "Ich begleite Songs sauber und spiele erste Melodien, Riffs und Solos." },
+        { nr: 3, name: "Mittelstufe", ziel: "Ich spiele in einer Band mit und finde mich auf dem ganzen Griffbrett zurecht." },
+        { nr: 4, name: "Oberstufe", ziel: "Ich erarbeite zu einem Leadsheet eigene Parts und Solos." },
+        { nr: 5, name: "Vertiefung", ziel: "Ich spiele frei in Jazz, Rock und Pop." }
+    ];
+    var BEREICHE = [
+        { nr: 1, name: "Akkorde und Harmonie" }, { nr: 2, name: "Skalen, Lagen und Griffbrett" }, { nr: 3, name: "Improvisation und Arpeggios" },
+        { nr: 4, name: "Technik linke Hand" }, { nr: 5, name: "Rechte Hand" }, { nr: 6, name: "Rhythmus und Groove" },
+        { nr: 7, name: "Gehör und Lesen" }, { nr: 8, name: "Sound, Stil und Band" }, { nr: 9, name: "Eigenes Gestalten und Üben" }
+    ];
+    var TIMER = "https://uebetimer.marcscheidegger.ch/";
+    var LISTE = [
+        // ---------- Stufe 1 ----------
+        ["offene-dur", 1, 1, "Offene Dur-Akkorde", "die offenen Dur-Akkorde C, A, G, E, D greifen und wechseln", "akkorde&liste=C+A+G+E+D"],
+        ["offene-moll", 1, 1, "Offene Moll-Akkorde", "die Moll-Akkorde Em, Am, Dm greifen", "akkorde&liste=Em+Am+Dm"],
+        ["power-2-finger", 1, 1, "Powerchords mit 2 Fingern", "Powerchords mit 2 Fingern auf der E- und A-Saite spielen", "power"],
+        ["kadenz-145", 1, 1, "Kadenz 1–4–5", "Songs mit 3–4 Akkorden begleiten und die Kadenz 1–4–5 in C, G und D erkennen", "kadenz&ton=C | kadenz&ton=G | kadenz&ton=D"],
+        ["stammtoene-3-saiten", 1, 2, "Stammtöne auf e, h und g", "die Stammtöne auf den Saiten e, h und g in der 1. Lage spielen und benennen", "toene"],
+        ["stimmen", 1, 2, "Gitarre stimmen", "die Gitarre stimmen (Stimmgerät) und die Saiten benennen"],
+        ["locker-greifen", 1, 4, "Locker und sauber greifen", "mit lockerer Hand und Fingerkuppen greifen, sodass alle Saiten klingen"],
+        ["schlag-daumen", 1, 5, "Erste Schlagmuster", "Schlagmuster mit Daumen und Zeigefinger spielen", "sm_ab"],
+        ["zupf-einfach", 1, 5, "Einfache Zupfmuster", "einfache Zupfmuster spielen", "zupf"],
+        ["pick-abschlag", 1, 5, "Abschläge mit dem Pick", "mit dem Pick Abschläge spielen, für Melodie und Begleitung", "sm_ab&p=dddd&worte="],
+        ["rhythmus-viertel-achtel", 1, 6, "Viertel, Achtel, Pausen", "Viertel, Achtel und Pausen mit Rhythmussprache (ta, tate) lesen und klatschen", "rhythmus"],
+        ["im-tempo-bleiben", 1, 6, "Im Tempo bleiben", "zum Metronom oder zu einem Playalong im Tempo bleiben"],
+        ["griffbilder-lesen", 1, 7, "Akkordsymbole und Griffbilder", "Akkordsymbole und Griffbilder lesen", "akkorde"],
+        ["tab-lesen", 1, 7, "TAB lesen", "einfache TAB lesen", "toene&bilder=alle&noten=grifftab"],
+        ["dur-moll-hoeren", 1, 7, "Dur und Moll hören", "hören, ob ein Akkord Dur oder Moll ist"],
+        ["verstaerker-start", 1, 8, "Verstärker anschliessen", "E-Gitarre und Verstärker einstecken, einschalten und einstellen"],
+        ["riffjam-loop", 1, 8, "Riffjam: ein Riff halten", "beim Riffjam ein Riff im Loop halten, auf ein Zeichen ein- und aussteigen und leiser oder lauter spielen"],
+        ["adhoc-band", 1, 8, "Ad-hoc-Band: ein Song zusammen", "einen Song mit 2–4 Akkorden mit anderen durchspielen und der Form (Strophe, Refrain) folgen"],
+        ["zuhoeren", 1, 8, "Zuhören und anpassen", "zuhören, ob ich mit den anderen zusammen bin, und mich anpassen"],
+        ["regelmaessig-ueben", 1, 9, "Regelmässig üben", "regelmässig kurz üben und weiss, was ich bis zur nächsten Stunde übe", TIMER],
+        ["eigene-begleitung", 1, 9, "Eigene Begleitung", "aus zwei Akkorden und einem Rhythmus eine eigene kleine Begleitung erfinden", "eigeneakkorde&liste=Em+D | sm_ab&worte="],
+        ["eigenes-riff-kurz", 1, 9, "Erstes eigenes Riff", "ein eigenes kurzes Riff für den Riffjam erfinden", "leer"],
+        // ---------- Stufe 2 ----------
+        ["septakkorde", 2, 1, "Septakkorde", "die Septakkorde C7, A7, G7, E7, D7, H7 und die Mollseptakkorde Em7, Am7, Dm7 spielen", "sept"],
+        ["erweiterte-akkorde", 2, 1, "Erweiterte Akkorde", "erweiterte Akkorde aus der Akkordtabelle spielen", "eigeneakkorde&text=aus&liste=Cadd9=x32033+Cmaj7=x32000+Csus4=x33013+Asus2=x02200+Asus4=x02230+Amaj7=x02120+Am6=x02212+Dsus2=xx0230+Dsus4=xx0233+Dmaj7=xx0222+D6=xx0202+Gmaj7=3x0432"],
+        ["kleiner-barre", 2, 1, "F und kleiner Barré", "Akkorde mit kleinem Barré und F, Hm, Fism, Cism, Gism spielen", "klein"],
+        ["power-3-finger", 2, 1, "Powerchords mit 3 Fingern", "Powerchords mit 3 Fingern auf der E-, A- und D-Saite spielen", "power3"],
+        ["barre-e-a", 2, 1, "Barré in E- und A-Form", "Barréakkorde in der E- und A-Form spielen", "barre"],
+        ["pop-folgen", 2, 1, "Stufen und Pop-Folgen", "die Stufen einer Dur-Tonart benennen und typische Pop-Folgen wie 1–5–6m–4 und 6m–4–1–5 spielen", "folge&liste=1+5+6m+4 | folge&liste=6m+4+1+5"],
+        ["stammtoene-alle", 2, 2, "Alle Stammtöne der 1. Lage", "alle Stammtöne von E bis a'' in der 1. Lage spielen", "toene2"],
+        ["dur-tonleitern-lage1", 2, 2, "Dur-Tonleitern der 1. Lage", "die Dur-Tonleitern C, G, D, A, F und B in der 1. Lage spielen", "leiter&ton=C | leiter&ton=G | leiter&ton=D | leiter&ton=A | leiter&ton=F | leiter&ton=B"],
+        ["penta-2-formen", 2, 2, "Pentatonik in 2 Formen", "die Pentatonik in der Em-/G- und der Am-/C-Form spielen", "penta"],
+        ["improv-penta-kadenz", 2, 3, "Mit der Pentatonik improvisieren", "mit der Pentatonik über einfache Kadenzen improvisieren", "penta&form=em | folge&liste=6m+4+1+5"],
+        ["improv-blues", 2, 3, "Blues-Solo", "über einen 12-taktigen Blues improvisieren", "blues"],
+        ["hammer-pull-slide", 2, 4, "Hammer-On, Pull-Off, Slide", "Hammer-On, Pull-Off und Slide spielen"],
+        ["bending-einfach", 2, 4, "Erste Bendings", "einfache Bendings spielen"],
+        ["melodie-daumen", 2, 5, "Melodien mit dem Daumen", "Melodien mit dem Daumen spielen"],
+        ["schlag-ab-auf", 2, 5, "Schlagmuster ab und auf", "Schlagmuster mit Ab- und Aufschlag in Unterteilung (Subdivision) spielen", "sm_achtel"],
+        ["zupf-geschlossen", 2, 5, "Geschlossene Zupfmuster", "geschlossene Zupfmuster spielen", "zupf2"],
+        ["pick-wechselschlag", 2, 5, "Wechselschlag mit dem Pick", "mit dem Pick Wechselschlag spielen, für Melodie und Begleitung", "sm_achtel&p=dudududu"],
+        ["palm-mute", 2, 5, "Palm Mute", "Palm Mute spielen"],
+        ["rhythmus-sechzehntel", 2, 6, "Sechzehntel lesen", "Sechzehntelfiguren (tagatege, tagate, tatege) lesen und spielen", "rhythmus2"],
+        ["binaer-ternaer", 2, 6, "Gerade und geswingte Achtel", "gerade (binär) und geswingte (ternär) Achtel unterscheiden und spielen", "sm_achtel&p=dudududu | sm_shuffle"],
+        ["auf-2-und-4", 2, 6, "Auf 2 und 4", "auf 2 und 4 mitklatschen und zum Click spielen"],
+        ["leadsheet-einfach", 2, 7, "Einfaches Leadsheet lesen", "ein einfaches Leadsheet lesen: Akkordsymbole, Wiederholungen, Teile wie Strophe und Refrain", "form&wdh=ja"],
+        ["riffs-hoeren", 2, 7, "Riffs nach Gehör", "einfache Riffs nach Gehör nachspielen", "leer"],
+        ["grundton-finden", 2, 7, "Grundton finden", "den Grundton eines Songs finden"],
+        ["clean-crunch", 2, 8, "Clean und Crunch", "Clean- und Crunch-Sound am Verstärker einstellen"],
+        ["saiten-wechseln", 2, 8, "Saiten wechseln", "Saiten wechseln"],
+        ["begleiten-rock-pop", 2, 8, "Begleiten in Rock und Pop", "typische Begleitmuster für Rock und Pop spielen", "sm_achtel&p=d-dud-du | sm_achtel&p=dddudddu"],
+        ["riffjam-zweites-riff", 2, 8, "Riffjam: ein zweites Riff", "beim Riffjam zu einem Riff passend ein zweites Riff oder eine Begleitung spielen"],
+        ["band-part-halten", 2, 8, "Band: meinen Part halten", "in der Band meinen Part im Song sicher halten, Einsätze und Schlüsse mitmachen und in der Probe aufmerksam sein"],
+        ["rolle-erkennen", 2, 8, "Rhythmus oder Lead", "meine Rolle erkennen: Begleitung (Rhythmusgitarre) oder Melodie und Riff (Leadgitarre)"],
+        ["langsam-ueben", 2, 9, "Langsam üben, Tempo steigern", "schwierige Stellen langsam üben und das Tempo schrittweise steigern", TIMER],
+        ["eigenes-riff", 2, 9, "Eigenes Riff", "ein eigenes Riff erfinden", "penta&form=em | leer"],
+        // ---------- Stufe 3 ----------
+        ["barre-caged", 3, 1, "Barré in allen CAGED-Formen", "Barréakkorde in allen CAGED-Formen spielen", "caged"],
+        ["barre-moll", 3, 1, "Moll-Barré", "Moll-Barréakkorde in der Am-, Em- und Dm-Form spielen", "mollbarre"],
+        ["vierklaenge-dur", 3, 1, "Vierklänge als Stufenakkorde", "die Vierklänge 7, maj7, m7 und m7b5 als Stufenakkorde in Dur spielen", "vier"],
+        ["dreiklaenge-saitengruppen", 3, 1, "Dreiklänge auf Saitengruppen", "Dreiklänge auf Saitengruppen (zum Beispiel g-, h- und e-Saite) in allen Umkehrungen spielen", "drei"],
+        ["parallelen-zwischendominanten", 3, 1, "Parallelen und Zwischendominanten", "Moll-Parallelen und Zwischendominanten in Songs erkennen", "zwischen"],
+        ["penta-griffbrett", 3, 2, "Pentatonik über das ganze Griffbrett", "die Pentatonik in Moll (Am, Em) und Dur (C, G) über das Griffbrett spielen", "hals&ton=C&sicht=beide | hals&ton=G&sicht=beide"],
+        ["dur-moll-zusammenhang", 3, 2, "Zusammenhang von Dur und Moll", "den Zusammenhang von Dur und Moll erklären und anwenden", "leiter3&sicht=beide"],
+        ["penta-dur-caged", 3, 2, "Dur-Pentatonik in CAGED", "die Dur-Pentatonik in den CAGED-Formen spielen", "penta3&sicht=dur"],
+        ["penta-moll-formen", 3, 2, "Moll-Pentatonik in 5 Formen", "die Moll-Pentatonik in den Formen Am, Em, Dm, Cm, Gm spielen", "penta3&sicht=moll"],
+        ["noten-lage2", 3, 2, "Noten in der II. Lage", "in der II. Lage Noten lesen (Umfang E–a')", "lage2"],
+        ["improv-penta-modal", 3, 3, "Pentatonik über modale Strukturen", "mit der Pentatonik über modale Strukturen improvisieren", "penta3&sicht=moll"],
+        ["improv-ionisch-aeolisch", 3, 3, "Mit Ionisch und Äolisch improvisieren", "mit Ionisch und Äolisch über diatonische Kadenzen und modale Strukturen improvisieren", "leiter3&sicht=beide | improv&zeige=tonleiter"],
+        ["improv-dreiklangsarpeggios", 3, 3, "Mit Dreiklangsarpeggios improvisieren", "mit Dreiklangsarpeggios über diatonische Kadenzen improvisieren", "improv"],
+        ["improv-mixolydisch", 3, 3, "Mit Mixolydisch improvisieren", "mit Mixolydisch über Dominantakkorde improvisieren", "mixo"],
+        ["arpeggios-dreiklang", 3, 3, "Dreiklangsarpeggios", "Dreiklangsarpeggios in den CAGED-Formen und in Am, Dm, Em, Cm, Gm spielen", "arp3&arten=dur | arp3&arten=moll"],
+        ["arpeggios-aug-dim", 3, 3, "Arpeggios übermässig und vermindert", "übermässige und verminderte Dreiklangsarpeggios spielen", "arp3&arten=aug | arp3&arten=dim"],
+        ["bending-varianten", 3, 4, "Bendings: Smear, Release, Unison", "Bendings mit Smear, Release und Unison spielen"],
+        ["vibrato", 3, 4, "Vibrato", "Vibrato kreisend und im Rock-Stil spielen"],
+        ["doppelgriffe-oktaven", 3, 4, "Doppelgriffe und Oktaven", "Doppelgriffe und Oktaven spielen", "oktave"],
+        ["flageolett-natuerlich", 3, 4, "Natürliche Flageoletts", "natürliche Flageoletts spielen"],
+        ["schlag-spanisch", 3, 5, "Spanische Schlagmuster", "spanische Schlagmuster spielen"],
+        ["zupf-kombinieren", 3, 5, "Zupfmuster kombinieren", "Zupfmuster kombinieren", "zupf3&p=b.3.2.1.b..321."],
+        ["folkpicking", 3, 5, "Folkpicking", "Folkpicking spielen", "zupf3"],
+        ["brushing-mute", 3, 5, "Brushing und Mute", "Brushing und Mute spielen"],
+        ["funk-scratch", 3, 5, "Sechzehntel-Funk", "Sechzehntel-Funk mit gedämpften Anschlägen (Scratch) spielen", "sm_funk"],
+        ["hybrid-picking", 3, 5, "Hybrid Picking", "Hybrid Picking (Pick und Finger) spielen"],
+        ["rhythmus-triolen-synkopen", 3, 6, "Triolen und Synkopen", "Triolen, punktierte Rhythmen und Synkopen lesen und spielen", "rhythmus3"],
+        ["taktarten", 3, 6, "Taktarten 3/4, 4/4, 6/8", "3/4-, 6/8- und 4/4-Takt unterscheiden", "schlagbau&takt=4/4&unter=8&p=dudududu | schlagbau&takt=3/4&unter=8&p=dududu | schlagbau&takt=6/8&unter=8&p=duuduu"],
+        ["shuffle", 3, 6, "Shuffle", "Shuffle (ternäre Achtel) spielen", "sm_shuffle"],
+        ["polyrhythmen", 3, 6, "3 über 2 und 4 über 3", "3 über 2, 2 über 3, 4 über 3 und 3 über 4 laufen und klatschen"],
+        ["band-groove", 3, 6, "Grooven mit Bass und Schlagzeug", "mit Schlagzeug und Bass zusammen grooven und mein Timing halten"],
+        ["akkordfolgen-hoeren", 3, 7, "Akkordfolgen hören", "Akkordfolgen mit 1, 4, 5 und 6m nach Gehör erkennen"],
+        ["melodien-heraushoeren", 3, 7, "Melodien und Solos heraushören", "kurze Melodien und Solos heraushören", "leer"],
+        ["leadsheet-form", 3, 7, "Leadsheet mit Formangaben", "ein Leadsheet mit Formangaben (D.S., Coda, Wiederholungsklammern) lesen"],
+        ["nashville-numbers", 3, 7, "Nashville Numbers", "Nashville Numbers lesen", "eigenekadenz&liste=1+5+6m+4&ton=C | eigenekadenz&liste=1+5+6m+4&ton=G"],
+        ["effekte", 3, 8, "Effekte einsetzen", "Effekte gezielt einsetzen (Verzerrer, Delay, Hall, Chorus)"],
+        ["tonabnehmer-klang", 3, 8, "Tonabnehmer und Klangregler", "Tonabnehmer und Klangregler passend zum Stil wählen"],
+        ["begleiten-stile", 3, 8, "Begleiten in Blues, Funk, Reggae, Country", "typische Begleitmuster für Blues, Funk, Reggae und Country spielen", "sm_shuffle | sm_funk | sm_reggae | sm_country"],
+        ["band-form-cueing", 3, 8, "Band: Form und Einsätze", "in der Band meine Rolle finden, die Form halten, Einsätze geben und verstehen (Cueing)"],
+        ["jam-blues", 3, 8, "Jamsession: Blues mitspielen", "an der Jamsession einen 12-taktigen Blues und einfache Jam-Stücke spontan mitspielen, Solos abwechseln und die anderen beim Solo begleiten", "blues"],
+        ["note-for-note", 3, 8, "Mit Arrangements arbeiten", "mich in Arrangements und Note-for-Note-Ausgaben selbständig zurechtfinden"],
+        ["eigener-part", 3, 9, "Eigener Part", "einen eigenen Part zu einem Song erfinden", "leer"],
+        ["sich-aufnehmen", 3, 9, "Mich aufnehmen", "mich mit dem Handy oder einer DAW aufnehmen und mein Spiel beurteilen"],
+        ["uebeplan", 3, 9, "Eigener Übeplan", "einen Übeplan für einen Monat erstellen", TIMER],
+        // ---------- Stufe 4 ----------
+        ["shell-voicings", 4, 1, "3/7-Akkorde (Shell Voicings)", "3/7-Akkorde (Shell Voicings) spielen", "eigeneakkorde&text=akkord&liste=Gmaj7=3x44xx+G7=3x34xx+Gm7=3x33xx+Cmaj7=x324xx+C7=x323xx+Cm7=x313xx"],
+        ["akkorde-dim-aug", 4, 1, "Verminderte und übermässige Akkorde", "verminderte und übermässige Akkorde spielen", "eigeneakkorde&text=akkord&liste=Aaug=x03221+Adim=x01212+Am7b5=x01013+Caug=x32110+Cdim7=x3424x+Cm7b5=x3434x+Daug=xx0332+Ddim7=xx0101+Dm7b5=xx0111"],
+        ["akkorde-optionstoene", 4, 1, "Akkorde mit 9, 11 und 13", "Akkorde mit Optionstönen (9, 11, 13) spielen", "eigeneakkorde&text=akkord&liste=C9=x3233x+Cmaj9=x3243x+Cm9=x3133x+G13=3x345x+Gm11=3x331x"],
+        ["stimmungen-kapo", 4, 1, "Drop-D, offene Stimmungen, Kapo", "Drop-D und offene Stimmungen anwenden, mit Kapodaster arbeiten"],
+        ["dur-moll-caged", 4, 2, "Dur und Moll in allen CAGED-Formen", "Dur und Moll in allen CAGED-Formen spielen", "leiter3&form=C,A,G,E,D&sicht=dur | leiter3&form=C,A,G,E,D&sicht=moll"],
+        ["noten-lage5", 4, 2, "Noten in der V. Lage", "in der V. Lage Noten lesen (Umfang E–c'')", "lage2&lage=5"],
+        ["fingersatz-diagonal", 4, 2, "Diagonale Fingersätze", "diagonale Fingersätze mit Lagenwechsel spielen", "blatt.html?formen=diagonal&ton=C"],
+        ["improv-hm-mm", 4, 3, "Mit harmonisch und melodisch Moll improvisieren", "mit harmonisch und melodisch Moll über modale Strukturen improvisieren"],
+        ["improv-sekundaerdominanten", 4, 3, "Über Sekundärdominanten improvisieren", "mit Pentatonik, Guide Tone Lines und Arpeggios über Kadenzen mit Sekundärdominanten improvisieren", "eigenekadenz&liste=1+37+6m+4&zeige=arpeggio&form=A | eigenekadenz&liste=1+37+6m+4&zeige=penta&form=A"],
+        ["kirchentonarten", 4, 3, "Kirchentonarten", "mit Kirchentonarten, vor allem Dorisch und Lydisch, über modale Strukturen improvisieren", "lage&ton=D&skala=dorisch&lage=5 | lage&ton=F&skala=lydisch&lage=5"],
+        ["arpeggios-vierklang", 4, 3, "Vierklangsarpeggios", "Vierklangsarpeggios 7, maj7, m7, m7b5, aug und dim in CAGED-Formen spielen", "eigenekadenz&liste=1maj7+2m7+57+7m7b5&zeige=arpeggio&form=A | eigenekadenz&liste=1maj7+2m7+57+7m7b5&zeige=arpeggio&form=E"],
+        ["vibrato-weit", 4, 4, "Weitere Vibrato-Technik", "eine weitere Vibrato-Technik spielen"],
+        ["flageolett-kuenstlich", 4, 4, "Künstliche Flageoletts", "künstliche Flageoletts und Pinch Harmonics spielen"],
+        ["bending-anderthalb", 4, 4, "Bendings um 1½ Töne", "Bendings um 1½ Töne spielen"],
+        ["bottleneck", 4, 4, "Slide mit Bottleneck", "Slide mit Bottleneck spielen"],
+        ["sweeping-tapping", 4, 5, "Sweeping, Economy Picking, Tapping", "Sweeping, Economy Picking, Tapping und den Vibratohebel einsetzen"],
+        ["ghost-notes", 4, 6, "Ghost Notes und Phrasierung", "Ghost Notes und Phrasierung gezielt einsetzen"],
+        ["grooves-swing-latin", 4, 6, "Swing, Shuffle, Halftime, Latin", "Swing, Shuffle, Halftime und Latin-Grooves spielen", "sm_shuffle"],
+        ["transkribieren", 4, 7, "Transkribieren", "ganze Gitarrenparts und Solos transkribieren", "leer&zeilen=6"],
+        ["akkordqualitaeten-hoeren", 4, 7, "Akkordqualitäten hören", "Akkordqualitäten (maj7, m7, 7, m7b5) nach Gehör unterscheiden"],
+        ["blattspiel", 4, 7, "Vom Blatt spielen", "vom Blatt einfache Melodien und Rhythmen spielen", "rhythmusbau&fig=ta,tate,tagatege,triole,tage,synkope&zeilen=4"],
+        ["eigener-sound", 4, 8, "Eigener Sound", "meinen eigenen Sound für Begleitung, Riff und Solo aufbauen"],
+        ["begleiten-stilgerecht", 4, 8, "Stilgerecht begleiten", "Stile wie Jazz, Funk, Rock und Pop stilgerecht begleiten"],
+        ["band-eigene-version", 4, 8, "Band: eigene Version", "in einer Bandprobe nach Leadsheet eine eigene Version mitgestalten"],
+        ["jam-standards", 4, 8, "Jamsession: Standards", "an der Jamsession Standards und Jam-Stücke nach Leadsheet spontan begleiten und solieren und auf die Mitspielenden reagieren"],
+        ["song-schreiben", 4, 9, "Song schreiben", "einen Song schreiben oder arrangieren", "folge | linien"],
+        ["aufnehmen-mischen", 4, 9, "Aufnehmen und mischen", "einen Gitarrenpart aufnehmen und mischen (DAW)"],
+        // ---------- Stufe 5 ----------
+        ["noten-lage7", 5, 2, "Noten in der VII. Lage", "in der VII. Lage Noten lesen (Umfang E–e'')", "lage2&lage=7"],
+        ["drei-noten-pro-saite", 5, 2, "3 Noten pro Saite", "Tonleitern mit 3 Noten pro Saite in allen 7 Fingersätzen spielen"],
+        ["improv-zwei-fuenf-eins", 5, 3, "Über II–V–I improvisieren", "mit Dorisch und Mixolydisch über Kadenzen mit Sekundärdominanten und Related Two's (II–V–I) improvisieren", "eigenekadenz&liste=3m7+67+2m7+57+1maj7&zeige=tonleiter&form=A"],
+        ["improv-alteriert", 5, 3, "Mit alterierten Skalen improvisieren", "mit alterierten Skalen (HM5, MM5, Alt, HTGT) über alterierte Sekundärdominanten improvisieren, zuerst isoliert, dann in Kadenzen"],
+        ["arpeggios-optionstoene", 5, 3, "Arpeggios mit Optionstönen", "Arpeggios aus harmonisch und melodisch Moll und Arpeggios mit Optionstönen spielen"],
+        ["modal-interchange", 5, 3, "Modal Interchange", "Modal Interchange und die Modi von harmonisch und melodisch Moll anwenden"],
+        ["real-book", 5, 7, "Real Book vom Blatt", "Jazz-Standards aus dem Real Book vom Blatt begleiten und die Melodie spielen"],
+        ["besetzungen", 5, 8, "In jeder Besetzung reagieren", "in verschiedenen Besetzungen spontan reagieren und interagieren"],
+        ["jam-leiten", 5, 8, "Jamsession oder Band leiten", "eine Jamsession oder Band leiten: Stücke ansagen, Form und Solos einteilen, Zeichen geben"],
+        ["band-arrangieren", 5, 9, "Für Band schreiben", "eigene Stücke und Arrangements für eine Band schreiben und leiten"]
+    ].map(function (x) { return { id: x[0], stufe: x[1], bereich: x[2], name: x[3], text: x[4], blatt: x[5] || "" }; });
+    var ALT = {};   // frühere Kennungen: { "alte-kennung": "neue-kennung" }
+
+    function ziel(id) { id = ALT[id] || id; return LISTE.filter(function (z) { return z.id === id; })[0] || null; }
+    // Link zum Arbeitsblatt eines Ziels, "" = keines
+    function link(z) {
+        if (!z.blatt || /^(https:|blatt\.html)/.test(z.blatt)) return z.blatt;
+        return "blatt.html#bau=1&titel=" + encodeURIComponent(z.name) + z.blatt.split(" | ").map(function (m) { return "&m=" + encodeURIComponent("thema=" + m); }).join("");
+    }
+    function finden(f) {   // f = { stufe, bereich, suche, mitBlatt }, alles freiwillig; Suche: jedes Wort muss vorkommen
+        var worte = (f.suche || "").toLowerCase().split(/\s+/).filter(Boolean);
+        return LISTE.filter(function (z) {
+            var t = (z.name + " " + z.text + " " + BEREICHE[z.bereich - 1].name).toLowerCase();
+            return (!f.stufe || z.stufe === f.stufe) && (!f.bereich || z.bereich === f.bereich) && (!f.mitBlatt || z.blatt) && worte.every(function (w) { return t.indexOf(w) >= 0; });
+        });
+    }
+    // ---------- Lernstand: Teil «lernziele» der Übemappe (Format: MAPPE.md) ----------
+    //   { version: 1, ziele: { kennung: { stand: "dran" | "sitzt", seit: Zeit } }, verlauf: [ { zeit, ziel, stand } ] }
+    //   Was nicht dasteht, ist «neu». Unbekannte Kennungen bleiben in der Datei erhalten.
+    var STAENDE = [["neu", "neu"], ["dran", "dran"], ["sitzt", "sitzt"]];
+    function leererTeil() { return { version: 1, ziele: {}, verlauf: [] }; }
+    function objekt(x) { return x && typeof x === "object" && !Array.isArray(x) ? x : {}; }
+    function staende(teil) {   // → { kennung: { stand, seit } }, nur gültige Einträge, frühere Kennungen übersetzt
+        var aus = {}, z = objekt(objekt(teil).ziele);
+        Object.keys(z).forEach(function (id) { var x = ziel(id), e = z[id]; if (x && e && (e.stand === "dran" || e.stand === "sitzt") && (x.id === id || !z[x.id])) aus[x.id] = { stand: e.stand, seit: e.seit }; });
+        return aus;
+    }
+    function gleicherTag(a, b) { return new Date(a).toDateString() === new Date(b).toDateString(); }
+    // Stand ändern. Im Verlauf steht je Ziel und Tag höchstens ein Eintrag: Hin und her tippen hinterlässt keine Spuren.
+    function setzen(teil, id, stand) {
+        teil.ziele = objekt(teil.ziele); if (!Array.isArray(teil.verlauf)) teil.verlauf = [];
+        var jetzt = new Date().toISOString();
+        Object.keys(ALT).forEach(function (a) { if (ALT[a] === id) delete teil.ziele[a]; });
+        if (stand === "neu") delete teil.ziele[id]; else teil.ziele[id] = { stand: stand, seit: jetzt };
+        teil.verlauf = teil.verlauf.filter(function (v) { return !(v && v.ziel === id && gleicherTag(v.zeit, jetzt)); });
+        var davor = teil.verlauf.filter(function (v) { return v && v.ziel === id; }).pop();
+        if ((davor ? davor.stand : "neu") !== stand) teil.verlauf.push({ zeit: jetzt, ziel: id, stand: stand });
+        else if (davor && stand !== "neu") teil.ziele[id].seit = davor.zeit;   // wieder wie vorher: altes Datum behalten
+    }
+    // Zahlen für eine Liste von Zielen: { sitzt, dran, neu }
+    function zaehlen(st, liste) {
+        var n = { neu: 0, dran: 0, sitzt: 0 }; liste.forEach(function (z) { n[st[z.id] ? st[z.id].stand : "neu"]++; }); return n;
+    }
+    // Alle Ziele mit diesem Stand, das neuste zuerst
+    function mitStand(st, stand) {
+        return LISTE.filter(function (z) { return st[z.id] && st[z.id].stand === stand; }).sort(function (a, b) { return String(st[b.id].seit).localeCompare(String(st[a.id].seit)); });
+    }
+    return { STAENDE: STAENDE, leererTeil: leererTeil, staende: staende, setzen: setzen, zaehlen: zaehlen, mitStand: mitStand, STUFEN: STUFEN, BEREICHE: BEREICHE, LISTE: LISTE, ALT: ALT, ziel: ziel, link: link, finden: finden };
+})();
+if (typeof module !== "undefined") module.exports = LERNZIELE;

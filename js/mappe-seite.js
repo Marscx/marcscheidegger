@@ -4,7 +4,8 @@
 // Übersicht einer Übemappe (Seite mappe.html)
 // =============================================================================
 // Liest eine Übemappe-Datei (Format: MAPPE.md in Übe-Timer und Würfel, Code: mappe.js)
-// und zeigt Übe-Journal (Teil "uebetimer") und Lernstand (Teil "wuerfel").
+// und zeigt Übe-Journal (Teil "uebetimer"), Lernstand der Akkorde (Teil "wuerfel")
+// und die Lernziele der Lernlandkarte (Teil "lernziele", Liste und Rechnen: lernziele.js).
 // Der Übeplan lässt sich bearbeiten und in die Mappe zurückschreiben.
 // Alles passiert nur im Browser; die Mappe wird hier absichtlich NICHT gemerkt
 // (gemeinsam genutzte Geräte, z. B. das Unterrichts-iPad).
@@ -24,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Akkorde der 1. Lage in der Reihenfolge des Würfels (akkorde.js)
     const AKKORDE = ['C', 'A', 'G', 'E', 'F', 'D', 'Am', 'Em', 'Dm', 'C7', 'A7', 'G7', 'E7', 'D7', 'B7', 'Am7', 'Em7', 'Dm7', 'Bm7'];
-    const TOOL_NAMEN = { uebetimer: 'Übe-Timer', wuerfel: 'Würfel', gespraech: 'Schülergespräch' };
+    const TOOL_NAMEN = { uebetimer: 'Übe-Timer', wuerfel: 'Würfel', gespraech: 'Schülergespräch', lernziele: 'Lernlandkarte' };
 
     // Die geöffnete Mappe (null = keine). Sie liegt nur im Arbeitsspeicher.
     let mappe = null;
@@ -170,6 +171,44 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // ---------- Lernlandkarte ----------
+    // Zeigt, was sitzt und was dran ist. Geändert wird der Stand auf der Landkarte selbst.
+    function zieleZeigen(t) {
+        const st = LERNZIELE.staende(t);
+        $('#blockZiele').hidden = false;
+        const n = LERNZIELE.zaehlen(st, LERNZIELE.LISTE);
+        const zahlen = $('#zieleZahlen');
+        zahlen.textContent = '';
+        [[n.sitzt, 'sitzt schon'], [n.dran, 'ist dran'], [n.neu, 'noch zu entdecken']].forEach(([wert, text]) => {
+            const d = el('div', 'mappe-zahl');
+            d.append(el('b', '', String(wert)), el('span', '', text));
+            zahlen.append(d);
+        });
+        // Eine Liste füllen: Datum links, daneben der Name des Ziels als Link auf die Landkarte
+        const liste = (box, ziele, leer) => {
+            box.textContent = '';
+            if (!ziele.length) box.append(el('li', 'mappe-hinweis', leer));
+            for (const z of ziele) {
+                const li = el('li');
+                const a = el('a', '', z.name);
+                a.href = 'https://caged.marcscheidegger.ch/landkarte.html?ziel=' + z.id;
+                li.append(el('span', 'zeit', tag(st[z.id].seit)), a, el('span', '', `Stufe ${z.stufe}`));
+                box.append(li);
+            }
+        };
+        liste($('#zieleDran'), LERNZIELE.mitStand(st, 'dran'), 'Im Moment ist kein Ziel als «dran» markiert.');
+        liste($('#zieleSitzt'), LERNZIELE.mitStand(st, 'sitzt'), 'Noch nichts markiert.');
+        const bereiche = $('#zieleBereiche');
+        bereiche.textContent = '';
+        for (const b of LERNZIELE.BEREICHE) {
+            const ziele = LERNZIELE.finden({ bereich: b.nr });
+            const x = LERNZIELE.zaehlen(st, ziele);
+            const li = el('li');
+            li.append(el('span', '', b.name), el('span', 'zeit', `${x.sitzt} von ${ziele.length}` + (x.dran ? `, ${x.dran} dran` : '')));
+            bereiche.append(li);
+        }
+    }
+
     // ---------- Übeplan bearbeiten ----------
     // Eine Zeile des Übeplans: Thema, Minuten, Knopf zum Entfernen.
     function planZeile(thema, minuten) {
@@ -229,8 +268,10 @@ document.addEventListener('DOMContentLoaded', () => {
             (teile.length ? ` · enthält: ${teile.join(', ')}` : ' · noch leer');
         $('#blockTimer').hidden = true;
         $('#blockWuerfel').hidden = true;
+        $('#blockZiele').hidden = true;
         if (mappe.tools.uebetimer) timerZeigen(mappe.tools.uebetimer);
         if (mappe.tools.wuerfel) wuerfelZeigen(mappe.tools.wuerfel);
+        if (mappe.tools.lernziele) zieleZeigen(mappe.tools.lernziele);
         Gespraech.jahrZeigen(mappe, $('#jahrInhalt'));
         Gespraech.zeigen(mappe, $('#gespraechInhalt'));
         planZeigen(mappe.tools.uebetimer);
@@ -281,6 +322,20 @@ document.addEventListener('DOMContentLoaded', () => {
         z.push(Gespraech.jahrText(mappe));
         const gtext = Gespraech.text(mappe);
         if (gtext) z.push(gtext);
+
+        if (mappe.tools.lernziele) {
+            const st = LERNZIELE.staende(mappe.tools.lernziele);
+            const n = LERNZIELE.zaehlen(st, LERNZIELE.LISTE);
+            titel('LERNZIELE (Lernlandkarte)');
+            z.push(`Sitzt: ${n.sitzt} · dran: ${n.dran} · noch zu entdecken: ${n.neu}`, '');
+            [['dran', 'Das ist dran:'], ['sitzt', 'Das sitzt:']].forEach(([stand, kopf]) => {
+                const l = LERNZIELE.mitStand(st, stand);
+                if (!l.length) return;
+                z.push(kopf);
+                l.forEach((x) => z.push(`  - ${x.name} (Stufe ${x.stufe}, seit ${tag(st[x.id].seit)})`));
+                z.push('');
+            });
+        }
 
         const t = mappe.tools.uebetimer;
         const plan = Array.isArray(t && t.plan) ? t.plan : [];

@@ -26,6 +26,7 @@ Darum gilt: **Erzeugte Dateien nie von Hand ändern.** Beim nächsten `python3 b
 | `js/site.js` | Menü, Konzerte ausblenden, Videos, Hörproben, Jukebox | ja |
 | `js/mappe-seite.js` | Die Seite «Übemappe»: öffnen, anzeigen, Übeplan | ja |
 | `js/gespraech.js` | Schülergespräch und Schuljahr-Übersicht in der Übemappe | ja |
+| `js/lernziele.js` | Alle Lernziele der Lernlandkarte | nein, Kopie aus dem Projekt CAGEDSystem |
 | `js/mappe.js` | Lesen, Speichern und Teilen der Mappe | in allen Übe-Tools gleich |
 | `konzerte.py`, `instagram.py` | Termine und Beiträge holen | selten |
 | `.htaccess` | Regeln für den Webserver | selten |

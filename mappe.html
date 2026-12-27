@@ -14,11 +14,12 @@
     <meta property="og:type" content="website">
     <meta name="theme-color" content="#0b1220">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="css/site.css?v=30">
-    <script src="js/site.js?v=30"></script>
-    <script src="js/mappe.js?v=30" defer></script>
-    <script src="js/gespraech.js?v=30" defer></script>
-    <script src="js/mappe-seite.js?v=30" defer></script>
+    <link rel="stylesheet" href="css/site.css?v=31">
+    <script src="js/site.js?v=31"></script>
+    <script src="js/mappe.js?v=31" defer></script>
+    <script src="js/lernziele.js?v=31" defer></script>
+    <script src="js/gespraech.js?v=31" defer></script>
+    <script src="js/mappe-seite.js?v=31" defer></script>
 </head>
 <body>
     <!-- Unsichtbarer Sprunglink für Tastatur- und Screenreader-Nutzer -->
@@ -50,7 +51,7 @@
             <div class="wrap">
                 <span class="kicker">Lernen &amp; Üben</span>
                 <h1>Übemappe</h1>
-                <p class="lead">Übe-Journal aus dem Übe-Timer und Lernstand aus dem Würfel auf einen Blick, das ganze Schuljahr im Überblick, das Schülergespräch und ein neuer Übeplan für die nächste Woche.</p>
+                <p class="lead">Übe-Journal aus dem Übe-Timer, Lernstand aus Würfel und Lernlandkarte auf einen Blick, das ganze Schuljahr im Überblick, das Schülergespräch und ein neuer Übeplan für die nächste Woche.</p>
                 <div class="btns">
                     <label class="btn" for="mappeDatei">📂 Mappe öffnen</label>
                     <input id="mappeDatei" type="file" accept=".json,application/json" hidden>
@@ -85,6 +86,20 @@
                 <details class="mappe-block" id="blockJahr" open>
                     <summary><h3>Schuljahr im Überblick</h3></summary>
                     <div id="jahrInhalt"></div>
+                </details>
+
+                <details class="mappe-block" id="blockZiele" hidden>
+                    <summary><h3>Lernlandkarte: Lernziele</h3></summary>
+                    <div class="mappe-zahlen" id="zieleZahlen"></div>
+                    <h4>Das ist dran</h4>
+                    <ol class="mappe-verlauf" id="zieleDran"></ol>
+                    <h4>Stand nach Bereich</h4>
+                    <ol class="mappe-verlauf" id="zieleBereiche"></ol>
+                    <details class="mappe-unter">
+                        <summary>Was schon sitzt</summary>
+                        <ol class="mappe-verlauf" id="zieleSitzt"></ol>
+                    </details>
+                    <p class="mappe-hinweis">Ändern kannst du den Stand auf der <a href="https://caged.marcscheidegger.ch/landkarte.html">Lernlandkarte</a>: Dort dieselbe Mappe öffnen.</p>
                 </details>
 
                 <details class="mappe-block" id="blockTimer" hidden>
