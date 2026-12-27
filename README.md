@@ -14,7 +14,8 @@ Wie die Dateien zusammenspielen und in welcher Reihenfolge man sie liest, steht 
 | `index.html` | Startseite |
 | `projekte.html` | Aktuelle Bands, frühere Bands, Begleitmusiker & Studio |
 | `chronologie.html` | Alle Stationen nach Jahren |
-| `lernen.html` | Übe-Tools, Online-Kurse, Links |
+| `lernen.html` | Lehrplan, Baukasten, Üben, Übemappe (Liste `WEG`), weitere Werkzeuge (Liste `WERKZEUGE`) |
+| `anleitung.html` | «So funktioniert es»: Konzept, Lektion in fünf Schritten (Liste `SCHRITTE`), Umgang mit den Dateien |
 | `kontakt.html` | E-Mail und Social Media |
 | `impressum.html`, `datenschutz.html`, `404.html` | Rechtliches, Fehlerseite |
 | `css/site.css`, `js/site.js` | Gemeinsames Design, Mobil-Menü |

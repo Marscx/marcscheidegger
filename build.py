@@ -50,7 +50,7 @@ OUT = os.path.dirname(os.path.abspath(__file__))
 # Cache-Version: Browser merken sich CSS/JS lange. Wird diese Zahl erhöht, hängt an
 # den Links ein neues "?v=…" und alle Besucher laden die geänderte Datei neu.
 # → Nach jeder Änderung an site.css oder site.js um 1 erhöhen.
-V = 36
+V = 37
 
 # Hauptnavigation oben: (Datei, Beschriftung) – Reihenfolge = Reihenfolge im Menü
 NAV = [("index.html", "Home"), ("projekte.html", "Projekte"), ("chronologie.html", "Chronologie"),
@@ -722,21 +722,25 @@ def band_card(slug, name, img, text):
                         </div>
                     </a>"""
 
-# Die Übe-Tools (eigene Subdomains) und die Online-Kurse (Moodle). (Kürzel, Name, Link, Text, Thema);
-# das Thema steht klein über dem Namen ("01 / ZUFALL"). Wird auf Home und Lernen verwendet.
-TOOLS = [
-    ("wuerfel", "Würfel", "https://zufall.marcscheidegger.ch/",
-     "Zufallsgenerator für die Übezeit: Stammton, Chromatik, Akkorde, CAGED-Formen und mehr – würfeln statt immer das Gleiche üben.",
-     "Zufall"),
-    ("uebetimer", "Übe-Timer", "https://uebetimer.marcscheidegger.ch/",
-     "Mehrere Timer für ein ganzes Übeprogramm. Sie laufen nacheinander ab, mit Gong am Ende jeder Übung und einem Journal für Notizen.",
-     "Zeit"),
-    ("instrumentengrafik", "Instrumentengrafiken", "https://caged.marcscheidegger.ch/",
-     "Akkorde und Formen auf Gitarre, Ukulele und Keyboard sichtbar machen – klar dargestellt, mit hervorgehobenen Grundtönen.",
-     "Griffbrett"),
-    ("moodle", "Online-Kurse", "https://marcscheidegger.moodlecloud.com/",
-     "Meine Kurse auf der Lernplattform Moodle – lernen im eigenen Tempo. Für die Kurse meldest du dich auf Moodle an.",
-     "Kurse"),
+# Der Weg durch die Seite: Lehrplan → Arbeitsblatt → Üben → Festhalten. Vier Karten auf Home und Lernen.
+# (Thema, Name, Text, [(Linktext, Link), …]); hat eine Karte nur einen Link, ist die ganze Karte anklickbar.
+LEHRPLAN = "https://caged.marcscheidegger.ch/landkarte.html"
+BAUKASTEN = "https://caged.marcscheidegger.ch/baukasten.html"
+TIMER = "https://uebetimer.marcscheidegger.ch/"
+WUERFEL = "https://zufall.marcscheidegger.ch/"
+WEG = [
+    ("Lehrplan", "Lernlandkarte",
+     "Was man auf der Gitarre lernen kann: 155 Lernziele in fünf Stufen und neun Bereichen. Such dir aus, was dich interessiert oder was dein Stück braucht.",
+     [("Zum Lehrplan", LEHRPLAN)]),
+    ("Arbeitsblatt", "Baukasten",
+     "Griffbilder, Kadenzen, Skalen, Muster und Stücke zu einem eigenen Blatt zusammenstellen. Zum Drucken oder zum Draufschreiben am Tablet.",
+     [("Blatt zusammenstellen", BAUKASTEN)]),
+    ("Üben", "Übe-Timer und Würfel",
+     "Der Übe-Timer führt durch dein Übeprogramm. Der Würfel bringt Abwechslung: Töne, Akkorde und Formen per Zufall.",
+     [("Übe-Timer öffnen", TIMER), ("Würfel öffnen", WUERFEL)]),
+    ("Festhalten", "Übemappe",
+     "Lektionen, Lernstand, Arbeitsblätter und Übeplan in einer einzigen Datei. Sie gehört dir, nichts liegt auf einem Server.",
+     [("Übemappe öffnen", "mappe.html")]),
 ]
 
 def karte(nr, thema, name, url, text, mehr, h="h3"):
@@ -753,32 +757,52 @@ def karte(nr, thema, name, url, text, mehr, h="h3"):
                         </div>
                     </a>"""
 
-def tool_card(k, name, url, text, thema, h="h3"):
-    """Karte für ein Übe-Tool oder die Online-Kurse (Nummer = Platz in der Liste TOOLS)."""
-    nr = f"{[t[0] for t in TOOLS].index(k) + 1:02d}"
-    return karte(nr, thema, name, url, text, "Zu den Kursen" if k == "moodle" else "Tool öffnen", h)
+def weg_karte(i, thema, name, text, links):
+    """Karte aus der Liste WEG (i = Platz, ab 0)."""
+    if len(links) == 1:
+        return karte(f"{i + 1:02d}", thema, name, links[0][1], text, links[0][0])
+    mehr = "\n".join(f'                            <a class="more" href="{u}">{E(x)}</a>' for x, u in links)
+    return f"""                    <div class="card tool-karte">
+                        <div class="tool-kopf">
+                            <span class="tool-nr">{i + 1:02d} / {E(thema)}</span>
+                            <h3>{E(name)}</h3>
+                        </div>
+                        <div class="body">
+                            <p>{E(text)}</p>
+{mehr}
+                        </div>
+                    </div>"""
 
-# Weitere Werkzeuge auf der Lernen-Seite (Kadenz-Blatt, Formen-Blatt, Lese-Blatt, Hörkäfer, Anleitungen, Noteflight) (Nummern laufen nach den Übe-Tools weiter).
-# (Thema, Name, Link, Text, Linktext)
+WEG_KARTEN = "\n".join(weg_karte(i, *w) for i, w in enumerate(WEG))
+
+# Weitere Werkzeuge auf der Lernen-Seite, als schlichte Liste in Gruppen.
+# (Gruppe, [(Name, Link, Text), …])
 WERKZEUGE = [
-    ("Kadenzen", "Kadenz-Blatt", "https://caged.marcscheidegger.ch/kadenz.html",
-     "Kadenzen mit Stufen eingeben und in jeder Tonart erhalten: als Arbeitsblatt mit Griffbildern, als MusicXML mit Arpeggios oder als Playalong in iReal Pro.",
-     "Kadenz-Blatt öffnen"),
-    ("CAGED", "Formen-Blatt", "https://caged.marcscheidegger.ch/formen.html",
-     "Die CAGED-Formen in jeder Tonart: Orientierung, Powerchords, Barré-Akkorde, Fingersatz-System mit Arpeggios und diagonaler Fingersatz – als Arbeitsblatt, MusicXML oder iReal-Pro-Playalong.",
-     "Formen-Blatt öffnen"),
-    ("Lesen", "Lese-Blatt", "https://caged.marcscheidegger.ch/lesen.html",
-     "Rhythmus-Kärtli zum Ausschneiden, Rhythmus-Übungszeilen und Noten-Wörter – jedes Mal neu auf Knopfdruck, mit Lösungsblatt und MusicXML.",
-     "Lese-Blatt öffnen"),
-    ("Gehör", "Hörkäfer", "https://hoerkaefer.marcscheidegger.ch/",
-     "Ein Spiel für Kopfhörer: Steuere den Marienkäfer zur Blume und weiche Hindernissen aus, die du nur hörst – krabbelnd oder fliegend, in fünf Levels.",
-     "Hörkäfer spielen"),
-    ("Anleitungen", "Digitale Werkzeuge", "https://digi.marcscheidegger.ch/",
-     "Anleitungen zu digitalen Werkzeugen wie Noteflight, Moises oder DaVinci Resolve – Schritt für Schritt.",
-     "Zu den Anleitungen"),
-    ("Noten", "Noteflight", "https://marcscheidegger.sites.noteflight.com/home",
-     "Noten schreiben im Browser – mit Noteflight.", "Zu Noteflight"),
+    ("Fertige Arbeitsblätter", [
+        ("Kadenz-Blatt", "https://caged.marcscheidegger.ch/kadenz.html", "Kadenzen in jeder Tonart, auch als MusicXML oder Playalong für iReal Pro"),
+        ("Formen-Blatt", "https://caged.marcscheidegger.ch/formen.html", "CAGED-Formen, Powerchords, Barré-Akkorde und Fingersätze"),
+        ("Lese-Blatt", "https://caged.marcscheidegger.ch/lesen.html", "Rhythmus-Kärtli, Übungszeilen und Noten-Wörter, jedes Mal neu"),
+        ("Gitarre nach Stufen", "https://caged.marcscheidegger.ch/stufen.html", "Themen der Stufen 1 bis 3 als Griffbild, TAB und Noten"),
+    ]),
+    ("Sehen und hören", [
+        ("Instrumentengrafiken", "https://caged.marcscheidegger.ch/", "Töne auf Gitarre, Ukulele und Keyboard anklicken und als Bild speichern"),
+        ("Hörkäfer", "https://hoerkaefer.marcscheidegger.ch/", "Ein Spiel fürs Gehör, am besten mit Kopfhörer"),
+    ]),
+    ("Kurse und Anleitungen", [
+        ("Online-Kurse", "https://marcscheidegger.moodlecloud.com/", "Meine Kurse auf Moodle. Dafür meldest du dich dort an"),
+        ("Digitale Werkzeuge", "https://digi.marcscheidegger.ch/", "Schritt für Schritt: Noteflight, Moises, DaVinci Resolve und mehr"),
+        ("Noteflight", "https://marcscheidegger.sites.noteflight.com/home", "Noten schreiben im Browser"),
+    ]),
 ]
+
+def werkzeug_gruppe(titel, eintraege):
+    zeilen = "\n".join(f'                            <li><a href="{u}">{E(n)}</a><span>{E(x)}</span></li>' for n, u, x in eintraege)
+    return f"""                    <div>
+                        <h3>{E(titel)}</h3>
+                        <ul class="werkzeuge">
+{zeilen}
+                        </ul>
+                    </div>"""
 
 # ---------------------------------------------------------------- Instagram
 # Die neusten Beiträge von @marscx aus instagram.json (schreibt instagram.py, Anleitung
@@ -837,7 +861,7 @@ home = f"""        <!-- ===== SEITENKOPF: grosses Bühnenfoto, Name, Kurzbeschre
                     <dl class="m-0 grid grid-cols-3 gap-8 sm:gap-12">
                         <div><dt class="font-schreib text-xs tracking-widest text-night-300 uppercase">Seit</dt><dd class="m-0 text-2xl font-light text-white">1999</dd></div>
                         <div><dt class="font-schreib text-xs tracking-widest text-night-300 uppercase">Projekte</dt><dd class="m-0 text-2xl font-light text-white">{len(P)}</dd></div>
-                        <div><dt class="font-schreib text-xs tracking-widest text-night-300 uppercase">Übe-Tools</dt><dd class="m-0 text-2xl font-light text-white">3</dd></div>
+                        <div><dt class="font-schreib text-xs tracking-widest text-night-300 uppercase">Übe-Tools</dt><dd class="m-0 text-2xl font-light text-white">5</dd></div>
                     </dl>
                     <p class="m-0 hidden text-right sm:block"><span class="block font-schreib text-xs tracking-widest text-night-300 uppercase">Foto: live mit</span><span class="font-medium text-white">Julian von Flüe Trio</span></p>
                 </div>
@@ -886,18 +910,18 @@ home = f"""        <!-- ===== SEITENKOPF: grosses Bühnenfoto, Name, Kurzbeschre
             </div>
         </section>
 
-        <!-- ===== ÜBE-TOOLS: drei Karten (Liste TOOLS) ===== -->
+        <!-- ===== LERNEN: vier Karten (Liste WEG) ===== -->
         <section class="section alt">
             <div class="wrap">
                 <div class="section-head">
                     <span class="kicker">Lernen &amp; Üben</span>
-                    <h2>Übe-Tools und Online-Kurse</h2>
-                    <p>Kostenlose Werkzeuge im Browser für das tägliche Üben auf Gitarre, Ukulele und Keyboard – und meine Online-Kurse auf Moodle.</p>
+                    <h2>Lehrplan und Übe-Tools</h2>
+                    <p>Kostenlose Werkzeuge im Browser: Lernziel wählen, Arbeitsblatt zusammenstellen, üben und festhalten, was schon sitzt.</p>
                 </div>
                 <div class="grid vier">
-{chr(10).join(tool_card(*t) for t in TOOLS)}
+{WEG_KARTEN}
                 </div>
-                <div class="btns"><a class="btn ghost" href="lernen.html">Alles zum Lernen</a></div>
+                <div class="btns"><a class="btn ghost" href="lernen.html">Alles zum Lernen</a> <a class="btn ghost" href="anleitung.html">So funktioniert es</a></div>
             </div>
         </section>
 
@@ -914,69 +938,171 @@ home = f"""        <!-- ===== SEITENKOPF: grosses Bühnenfoto, Name, Kurzbeschre
 page("index.html", "Home", "Marc Scheidegger – Gitarrist und Sänger mit dem Julian von Flüe Trio, Mala Oreen und Boogiefox. Projekte, Chronologie und Übe-Tools.", home)
 
 # ---------------------------------------------------------------- Seite: Lernen
+KONZEPT = """Mein Unterricht ist ein Buffet, keine fixe Schule. Die Lernlandkarte zeigt, was man auf der Gitarre alles lernen kann: 155 Lernziele in fünf Stufen und neun Bereichen. Daraus wählen wir, was zu dir und deinem Stück passt."""
+
 lernen = f"""        <!-- ===== SEITENKOPF: Text links, Porträt rechts ===== -->
         <section class="hero small plain">
             <div class="wrap split">
                 <div>
                     <span class="kicker">Lernen &amp; Üben</span>
-                    <h1>Besser üben,<br>mehr Musik</h1>
-                    <p class="lead">Eigene Übe-Tools im Browser, Online-Kurse und Werkzeuge zum Noten schreiben und Musik produzieren.</p>
+                    <h1>Such dir aus, was dich weiterbringt</h1>
+                    <p class="lead">{KONZEPT}</p>
                     <div class="btns">
-                        <a class="btn" href="#tools">Zu den Übe-Tools</a>
-                        <a class="btn ghost" href="https://marcscheidegger.moodlecloud.com/">Online-Kurse ↗</a>
+                        <a class="btn" href="{LEHRPLAN}">Zum Lehrplan</a>
+                        <a class="btn ghost" href="anleitung.html">So funktioniert es</a>
                     </div>
                 </div>
                 <figure class="m-0 w-full" style="max-width:420px;justify-self:center"><img src="img/marc-scheidegger-portrait.jpg" alt="Porträt Marc Scheidegger mit Hut und Brille" width="900" height="900"><figcaption class="mt-2 font-schreib text-[0.7rem] tracking-widest text-night-300 uppercase">Foto: Andrea Ebener</figcaption></figure>
             </div>
         </section>
 
-        <!-- ===== ÜBE-TOOLS: dieselben Karten wie auf der Startseite (Liste TOOLS) ===== -->
+        <!-- ===== DER WEG: dieselben vier Karten wie auf der Startseite (Liste WEG) ===== -->
         <section class="section" id="tools">
             <div class="wrap">
                 <div class="section-head">
-                    <span class="kicker">Im Browser</span>
-                    <h2>Übe-Tools und Online-Kurse</h2>
-                    <p>Die Übe-Tools funktionieren auf dem Computer, Tablet und Handy – ohne Anmeldung. Für die Online-Kurse meldest du dich auf Moodle an.</p>
+                    <h2>Vom Lernziel zum Üben</h2>
+                    <p>Alles läuft im Browser, auf Computer, Tablet und Handy, ohne Anmeldung. Du kannst überall einsteigen.</p>
                 </div>
                 <div class="grid vier">
-{chr(10).join(tool_card(*t) for t in TOOLS)}
+{WEG_KARTEN}
                 </div>
             </div>
         </section>
 
-        <!-- ===== ÜBEMAPPE: Hinweis und Link zur Übersichtsseite mappe.html ===== -->
-        <section class="section">
-            <div class="wrap split">
-                <div>
-                    <span class="kicker">Übemappe</span>
-                    <h2>Dein Übe-Journal als Datei</h2>
-                    <p>Übe-Timer und Würfel speichern Journal und Lernstand in einer Übemappe. Du teilst sie per WhatsApp oder Mail und öffnest sie später wieder – ohne Konto, nichts wird auf einem Server gespeichert.</p>
-                    <div class="btns"><a class="btn" href="mappe.html">Übemappe ansehen</a></div>
-                </div>
-                <ul class="mappe-punkte">
-                    <li><b>Übe-Timer</b> – jede Übesession mit Zeiten und Notizen</li>
-                    <li><b>Würfel</b> – welche Akkorde du schon kannst, mit Verlauf</li>
-                    <li><b>Übeplan</b> – die Hausaufgabe für die nächste Woche</li>
-                </ul>
-            </div>
-        </section>
-
-        <!-- ===== WEITERE WERKZEUGE: Anleitungen (digi.marcscheidegger.ch) und Noteflight –
-             als Karten wie die Übe-Tools (Liste WERKZEUGE). ===== -->
+        <!-- ===== WEITERE WERKZEUGE (Liste WERKZEUGE) ===== -->
         <section class="section alt">
             <div class="wrap">
                 <div class="section-head">
-                    <span class="kicker">Werkzeuge</span>
-                    <h2>Online Musik machen</h2>
-                    <p>Kadenzen und CAGED-Formen als Arbeitsblatt und Playalong, Rhythmus und Notenlesen, ein Spiel fürs Gehör, Anleitungen zu digitalen Werkzeugen und Noten schreiben im Browser.</p>
+                    <h2>Weitere Werkzeuge</h2>
+                    <p>Für einzelne Themen und zum Vertiefen.</p>
                 </div>
-                <div class="grid two">
-{chr(10).join(karte(f"{len(TOOLS) + i + 1:02d}", *w) for i, w in enumerate(WERKZEUGE))}
+                <div class="grid">
+{chr(10).join(werkzeug_gruppe(*w) for w in WERKZEUGE)}
                 </div>
             </div>
         </section>
 """
-page("lernen.html", "Lernen", "Übe-Tools von Marc Scheidegger: Würfel, Übe-Timer und Instrumentengrafiken, dazu Online-Kurse und Werkzeuge zum Musik machen.", lernen)
+page("lernen.html", "Lernen", "Gitarre lernen mit Marc Scheidegger: Lehrplan mit 155 Lernzielen, Arbeitsblatt-Baukasten, Übe-Timer, Würfel und Übemappe – kostenlos im Browser.", lernen)
+
+# ---------------------------------------------------------------- Seite: Anleitung («So funktioniert es»)
+# Unterrichtskonzept, eine Lektion in fünf Schritten, Weg für Lernende, Umgang mit den Dateien.
+# Die Bilder img/anleitung-*.jpg sind Bildschirmfotos mit erfundenen Daten. Ändert sich ein Knopf
+# in den Tools, hier den Text nachführen und das Bild neu aufnehmen.
+# (Titel, Text (HTML), Bild, Bildbeschreibung)
+SCHRITTE = [
+    ("Mappe öffnen und zurückschauen",
+     """Öffne die Datei auf der Seite <a href="mappe.html">Übemappe</a>, beim ersten Mal mit «＋ Neue Mappe». Der rote Faden zeigt, welche Bereiche in den letzten Lektionen vorkamen, was liegen geblieben ist und was als Nächstes passen könnte.""",
+     "faden", "Übemappe mit dem roten Faden: Zahlen zu den Lektionen und eine Tabelle der Bereiche über neun Lektionen"),
+    ("Lernziel wählen",
+     f"""Tippe auf «＋ Neue Lektion» und wähle, woran ihr heute arbeitet. Alle Lernziele mit Beschreibung stehen auf der <a href="{LEHRPLAN}">Lernlandkarte</a>. Der Stand hat nur drei Stufen: neu, dran, sitzt.""",
+     "lehrplan", "Lernlandkarte: Tabelle mit neun Bereichen und fünf Stufen, in jedem Feld die Anzahl Lernziele"),
+    ("Arbeitsblatt dazunehmen",
+     f"""Zu gut der Hälfte der Lernziele gibt es ein fertiges Blatt: «＋ Arbeitsblatt» öffnet es im <a href="{BAUKASTEN}">Baukasten</a> in einem neuen Tab. Dort passt du es an, etwa Tonart, Lage oder Grösse, oder nimmst weitere Module dazu.""",
+     "baukasten", "Arbeitsblatt-Baukasten: links die Module, rechts die Vorschau mit Griffbildern einer Kadenz"),
+    ("Draufschreiben und in die Mappe legen",
+     """Mit «Schreiben» notierst du von Hand auf das Blatt, mit Stift, Finger oder Maus. «In die Mappe» legt es samt Handschrift zur Lektion. Der Tab mit der Mappe muss dabei offen bleiben. In der nächsten Stunde arbeitet ihr am gleichen Blatt weiter.""",
+     "blatt", "Arbeitsblatt mit Griffbildern, ein Akkord ist von Hand rot eingekreist, unten die Leiste mit Stift und Farben"),
+    ("Auftrag geben und speichern",
+     """Zwei bis vier Punkte bis zum nächsten Mal genügen. Sie werden zum Übeplan. Mit «Mappe teilen» speicherst du die Datei oder schickst sie der Schülerin oder dem Schüler. Führst du das Journal auch in der Schulsoftware, kopiert «Für Eleno kopieren» die Lektion als fertigen Text.""",
+     "lektion", "Formular einer Lektion: Auftrag mit zwei Punkten und Minuten, darunter Notiz und fertiger Text"),
+]
+
+def schritt(i, titel, text, bild, alt):
+    return f"""                    <li class="schritt">
+                        <div>
+                            <span class="tool-nr">Schritt {i + 1}</span>
+                            <h3>{E(titel)}</h3>
+                            <p>{text}</p>
+                        </div>
+                        <img src="img/anleitung-{bild}.jpg?v={V}" alt="{E(alt)}" width="1600" height="1120" loading="lazy">
+                    </li>"""
+
+anleitung = f"""        <!-- ===== SEITENKOPF: das Konzept ===== -->
+        <section class="hero small plain">
+            <div class="wrap">
+                <span class="kicker">Lernen &amp; Üben</span>
+                <h1>So funktioniert es</h1>
+                <p class="lead">{KONZEPT} Das Arbeitsblatt dazu entsteht direkt in der Lektion. Die Übemappe hält fest, was dran ist und was schon sitzt.</p>
+                <nav class="btns" aria-label="Auf dieser Seite">
+                    <a class="btn ghost" href="#lehrpersonen">Für Lehrpersonen</a>
+                    <a class="btn ghost" href="#lernende">Für Lernende</a>
+                    <a class="btn ghost" href="#dateien">Die Dateien</a>
+                </nav>
+            </div>
+        </section>
+
+        <!-- ===== FÜR LEHRPERSONEN: eine Lektion in fünf Schritten (Liste SCHRITTE) ===== -->
+        <section class="section" id="lehrpersonen">
+            <div class="wrap">
+                <div class="section-head">
+                    <h2>Für Lehrpersonen: eine Lektion in fünf Schritten</h2>
+                    <p>So setze ich die Werkzeuge ein. Du kannst sie auch einzeln brauchen, zum Beispiel nur den Lehrplan oder nur den Baukasten.</p>
+                </div>
+                <ol class="schritte">
+{chr(10).join(schritt(i, *s) for i, s in enumerate(SCHRITTE))}
+                </ol>
+            </div>
+        </section>
+
+        <!-- ===== FÜR LERNENDE ===== -->
+        <section class="section alt" id="lernende">
+            <div class="wrap">
+                <div class="section-head">
+                    <h2>Für Lernende</h2>
+                    <p>Mit oder ohne Lehrperson, ohne Anmeldung.</p>
+                </div>
+                <ol class="kurz">
+                    <li><b>Ziel wählen.</b> Auf der <a href="{LEHRPLAN}">Lernlandkarte</a> eine Stufe und einen Bereich antippen und aussuchen, was dich reizt.</li>
+                    <li><b>Blatt öffnen.</b> Viele Lernziele haben ein Arbeitsblatt zum Drucken oder zum Üben am Bildschirm.</li>
+                    <li><b>Üben.</b> Hast du eine Mappe von deiner Lehrperson, öffne sie im <a href="{TIMER}">Übe-Timer</a>: Dein Übeplan ist dann schon da. Für Abwechslung sorgt der <a href="{WUERFEL}">Würfel</a>.</li>
+                    <li><b>Festhalten.</b> Setze auf der Lernlandkarte, was dran ist und was sitzt, und speichere deine Mappe.</li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- ===== DIE DATEIEN ===== -->
+        <section class="section" id="dateien">
+            <div class="wrap">
+                <div class="section-head">
+                    <h2>Die Dateien</h2>
+                    <p>Es gibt kein Konto und keinen Speicher im Internet. Was du behalten willst, speicherst du selber als Datei.</p>
+                </div>
+                <div class="grid">
+                    <div class="card datei"><div class="body">
+                        <h3>Übemappe</h3>
+                        <p>Eine Datei pro Schülerin oder Schüler, mit Lektionen, Lernstand, Arbeitsblättern, Übeplan und Übe-Journal.</p>
+                        <p><b>Name:</b> <span class="dateiname">Uebemappe-Name-Datum.json</span></p>
+                        <p><b>Öffnen:</b> auf der Seite <a href="mappe.html">Übemappe</a>, auf der Lernlandkarte, im Übe-Timer und im Würfel, immer mit «Mappe öffnen».</p>
+                    </div></div>
+                    <div class="card datei"><div class="body">
+                        <h3>Blattdatei</h3>
+                        <p>Ein einzelnes Arbeitsblatt, das sich weiterbearbeiten lässt, samt Handschrift und Ausschnitten. Du brauchst sie nur, wenn du ein Blatt ohne Mappe aufbewahren willst.</p>
+                        <p><b>Sichern:</b> im Baukasten mit «Als Datei sichern».</p>
+                        <p><b>Öffnen:</b> im Baukasten mit «Datei öffnen» oder in einer Lektion mit «＋ Gesicherte Blattdatei».</p>
+                    </div></div>
+                    <div class="card datei"><div class="body">
+                        <h3>PDF</h3>
+                        <p>Zum Ausdrucken und Verschicken. Ein PDF lässt sich im Baukasten nicht mehr verändern.</p>
+                        <p><b>Sichern:</b> «Drucken / PDF» antippen und im Druckfenster als PDF speichern.</p>
+                    </div></div>
+                </div>
+                <h3 class="mt-14">Gut zu wissen</h3>
+                <ul class="kurz">
+                    <li><b>Immer über die Seite öffnen.</b> Ein Doppelklick auf die Datei zeigt nur Text. Öffne zuerst die Webseite und wähle dort die Datei.</li>
+                    <li><b>Vor dem Schliessen speichern.</b> Die Seite Übemappe merkt sich nichts. Nach Änderungen auf «Mappe teilen» tippen; auf dem iPad dann «In Dateien sichern».</li>
+                    <li><b>Mit der neusten Datei weiterarbeiten.</b> Das Datum steht im Namen. Zwei Fassungen der gleichen Mappe lassen sich nicht zusammenführen.</li>
+                    <li><b>Ein fester Ort hilft.</b> Zum Beispiel ein Ordner pro Schülerin oder Schüler. Der Name in der Mappe ist freiwillig.</li>
+                    <li><b>Deine Daten bleiben bei dir.</b> Die Seiten lesen die Datei nur im Browser, nichts wird hochgeladen.</li>
+                </ul>
+                <div class="btns">
+                    <a class="btn" href="{LEHRPLAN}">Zum Lehrplan</a>
+                    <a class="btn ghost" href="mappe.html">Übemappe öffnen</a>
+                    <a class="btn ghost" href="kontakt.html">Frage stellen</a>
+                </div>
+            </div>
+        </section>
+"""
+page("anleitung.html", "So funktioniert es", "Unterrichtskonzept und Anleitung: mit Lernlandkarte, Arbeitsblatt-Baukasten, Übe-Timer und Übemappe Gitarre lernen und unterrichten.", anleitung, current="lernen.html")
 
 # ---------------------------------------------------------------- Seite: Übemappe
 # Übersicht einer Übemappe (Datei der Schüler/innen aus Übe-Timer, Würfel und Lernlandkarte, Format: MAPPE.md
@@ -992,6 +1118,7 @@ mappe_seite = """        <!-- ===== SEITENKOPF ===== -->
                     <label class="btn" for="mappeDatei">📂 Mappe öffnen</label>
                     <input id="mappeDatei" type="file" accept=".json,application/json" hidden>
                     <button type="button" class="btn ghost" id="mappeNeu">＋ Neue Mappe</button>
+                    <a class="btn ghost" href="anleitung.html">So funktioniert es</a>
                 </div>
                 <p class="mappe-schutz">Die Mappe wird nur in deinem Browser angezeigt. Nichts wird hochgeladen oder gespeichert – nach dem Schliessen der Seite ist sie wieder weg.</p>
                 <p class="mappe-meldung" id="mappeMeldung" role="status"></p>

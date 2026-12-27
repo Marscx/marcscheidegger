@@ -230,6 +230,26 @@
     .tool-kopf h3 { @apply m-0 text-[clamp(2rem,3.4vw,2.6rem)] leading-[1.05] font-light tracking-[-.03em]; }   /* Trennstelle von Hand (&shy;) in build.py */
     .tool-karte .body { @apply border-l-4 border-transparent pt-4; }
     a.tool-karte:hover .tool-kopf { @apply border-l-[10px]; }
+    .card .body .more + .more { @apply mt-2; }
+
+    /* Lernen: weitere Werkzeuge als schlichte Listen */
+    .werkzeuge { @apply m-0 list-none p-0; }
+    .werkzeuge li { @apply border-t border-white/10 py-3; }
+    .werkzeuge a { @apply block font-semibold text-white decoration-white/30 underline-offset-4 hover:decoration-akzent-500; }
+    .werkzeuge span { @apply block text-[.95rem] text-night-300; }
+
+    /* Anleitung: Schritte mit Bild, kurze Listen, Karten zu den Dateien */
+    .schritte { @apply m-0 grid list-none gap-14 p-0; }
+    .schritt { @apply grid items-center gap-x-12 gap-y-5 lg:grid-cols-[2fr_3fr]; }
+    .schritt h3 { @apply mt-2 text-2xl font-normal; }
+    .schritt img { @apply h-auto w-full ring-1 ring-white/15; }
+    .kurz { @apply m-0 grid max-w-3xl gap-3 pl-6; }
+    ol.kurz { @apply list-decimal; }
+    ul.kurz { @apply list-disc; }
+    .kurz li { @apply pl-1 text-night-300 marker:text-akzent-500; }
+    .kurz b, .datei b { @apply font-semibold text-white; }
+    .dateiname { @apply font-schreib text-sm break-all; }
+    #lehrpersonen, #lernende, #dateien { @apply scroll-mt-16; }
     .split { @apply grid items-center gap-12 lg:grid-cols-2; }
     .split > * { min-width: 0; }
     .split img { @apply w-full ring-1 ring-white/10; }
