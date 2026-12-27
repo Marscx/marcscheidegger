@@ -14,15 +14,16 @@
     <meta property="og:type" content="website">
     <meta name="theme-color" content="#0b1220">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="css/site.css?v=38">
-    <script src="js/site.js?v=38"></script>
-    <script src="js/mappe.js?v=38" defer></script>
-    <script src="js/lernziele.js?v=38" defer></script>
-    <script src="js/gespraech.js?v=38" defer></script>
-    <script src="js/blaetter.js?v=38" defer></script>
-    <script src="js/lektion.js?v=38" defer></script>
-    <script src="js/faden.js?v=38" defer></script>
-    <script src="js/mappe-seite.js?v=38" defer></script>
+    <link rel="stylesheet" href="css/site.css?v=39">
+    <script src="js/site.js?v=39"></script>
+    <script src="js/mappe.js?v=39" defer></script>
+    <script src="js/lernziele.js?v=39" defer></script>
+    <script src="js/gespraech.js?v=39" defer></script>
+    <script src="js/blaetter.js?v=39" defer></script>
+    <script src="js/lektion.js?v=39" defer></script>
+    <script src="js/faden.js?v=39" defer></script>
+    <script src="js/uebersicht.js?v=39" defer></script>
+    <script src="js/mappe-seite.js?v=39" defer></script>
 </head>
 <body>
     <!-- Unsichtbarer Sprunglink für Tastatur- und Screenreader-Nutzer -->
@@ -57,12 +58,28 @@
                 <p class="lead">Übe-Journal aus dem Übe-Timer, Lernstand aus Würfel und Lernlandkarte auf einen Blick, das ganze Schuljahr im Überblick, dazu Lektionen mit Auftrag, Schülergespräch und Übeplan.</p>
                 <div class="btns">
                     <label class="btn" for="mappeDatei">📂 Mappe öffnen</label>
-                    <input id="mappeDatei" type="file" accept=".json,application/json" hidden>
+                    <input id="mappeDatei" type="file" accept=".json,application/json" multiple hidden>
                     <button type="button" class="btn ghost" id="mappeNeu">＋ Neue Mappe</button>
                     <a class="btn ghost" href="anleitung.html">So funktioniert es</a>
                 </div>
-                <p class="mappe-schutz">Die Mappe wird nur in deinem Browser angezeigt. Nichts wird hochgeladen oder gespeichert – nach dem Schliessen der Seite ist sie wieder weg.</p>
+                <p class="mappe-schutz">Du kannst mehrere Mappen auf einmal auswählen, zum Beispiel alle eines Unterrichtstages. Sie werden nur in deinem Browser angezeigt. Nichts wird hochgeladen oder gespeichert – nach dem Schliessen der Seite sind sie wieder weg.</p>
                 <p class="mappe-meldung" id="mappeMeldung" role="status"></p>
+            </div>
+        </section>
+
+        <!-- ===== ÜBERSICHT ÜBER MEHRERE MAPPEN (js/uebersicht.js) ===== -->
+        <section class="section mappe-seite" id="mappeUebersicht" hidden>
+            <div class="wrap">
+                <div class="mappe-kopf">
+                    <h2>Alle Mappen</h2>
+                    <div class="btns mappe-aktionen">
+                        <label class="btn ghost" for="mappeDatei">＋ Weitere Mappen</label>
+                        <button type="button" class="btn ghost" id="alleSchliessen">Alle schliessen</button>
+                    </div>
+                </div>
+                <p class="mappe-meldung" id="uebersichtMeldung" role="status"></p>
+                <div id="uebersichtInhalt"></div>
+                <p class="mappe-hinweis fd-fuss">Auf einen Namen tippen öffnet die Mappe. Geübt: ✓ ja, ~ etwas, ✗ nein, ? weiss nicht, das Neuste rechts. Speichere jede Mappe nach der Lektion.</p>
             </div>
         </section>
 
@@ -79,6 +96,7 @@
                         </label>
                     </div>
                     <div class="btns mappe-aktionen">
+                        <button type="button" class="btn ghost" id="mappeAlle" hidden>← Alle Mappen</button>
                         <button type="button" class="btn ghost" id="alleAuf">Alle aufklappen</button>
                         <button type="button" class="btn ghost" id="mappeText">⬇ Als Text</button>
                         <button type="button" class="btn ghost" id="mappeDrucken">Drucken / PDF</button>

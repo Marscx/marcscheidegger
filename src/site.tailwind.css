@@ -23,6 +23,7 @@
 @source "../js/mappe-seite.js";
 @source "../js/lektion.js";
 @source "../js/faden.js";
+@source "../js/uebersicht.js";
 @source "../js/blaetter.js";
 
 /* ---------- 2. Farben und Grundwerte ---------- */
@@ -534,6 +535,22 @@
     .fd-tabelle button { @apply h-10 w-full cursor-pointer border-0 bg-transparent p-0 text-xs text-night-100 underline decoration-white/30 underline-offset-4 hover:decoration-akzent-500; }
     .fd-fuss { @apply mt-3; }
     @media (max-width: 760px) { .fd-tabelle tr > :first-child { @apply w-24 text-xs leading-tight; } .fd-tabelle button { @apply leading-tight; } .fd-tabelle button span { @apply block; } .fd-tabelle td { @apply text-xs; } }
+    /* Übersicht über mehrere Mappen (js/uebersicht.js) */
+    .ue-tabelle { @apply w-full border-collapse text-sm; }
+    .ue-tabelle th, .ue-tabelle td { @apply border-t border-white/10 py-3 pr-5 text-left align-top font-normal text-night-100; overflow-wrap: anywhere; }
+    .ue-tabelle thead th { @apply border-0 pt-0 text-xs text-night-300; }
+    .ue-tabelle tbody th { @apply w-48; }
+    .ue-tabelle button { @apply -my-2 block min-h-11 cursor-pointer border-0 bg-transparent p-0 text-left font-sans text-lg font-semibold text-white underline decoration-white/30 underline-offset-4 hover:decoration-akzent-500; }
+    .ue-info { @apply block text-night-300; }
+    .ue-offen { @apply block font-semibold text-akzent-400; }
+    .ue-geuebt { @apply inline-flex gap-1.5 whitespace-nowrap; }
+    @media (max-width: 760px) {
+        .ue-tabelle, .ue-tabelle tbody, .ue-tabelle tr { @apply block; }
+        .ue-tabelle thead { @apply hidden; }
+        .ue-tabelle tbody th { @apply block w-full pr-0 pb-2; }
+        .ue-tabelle td { @apply grid grid-cols-[6.5rem_1fr] gap-3 border-0 pt-0 pr-0 pb-2; }
+        .ue-tabelle td::before { content: attr(data-titel); @apply text-night-300; }
+    }
     /* Lektion festhalten (js/lektion.js) */
     .lk-kopf { @apply mb-6 flex flex-wrap items-center gap-3; }
     .lk-oben { @apply flex flex-wrap items-end gap-4; }

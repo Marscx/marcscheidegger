@@ -6,7 +6,8 @@
 // Liest eine Übemappe-Datei (Format: MAPPE.md in Übe-Timer und Würfel, Code: mappe.js)
 // und zeigt Übe-Journal (Teil "uebetimer"), Lernstand der Akkorde (Teil "wuerfel")
 // und die Lernziele der Lernlandkarte (Teil "lernziele", Liste und Rechnen: lernziele.js).
-// Zuoberst steht die Übersicht «Roter Faden» (faden.js), dann das Festhalten der Lektion
+// Es können mehrere Mappen gleichzeitig offen sein; dann gibt es eine Übersicht (uebersicht.js).
+// In einer Mappe steht zuoberst die Übersicht «Roter Faden» (faden.js), dann das Festhalten der Lektion
 // (Teil "unterricht", Code: lektion.js).
 // Der Übeplan lässt sich bearbeiten und in die Mappe zurückschreiben.
 // Alles passiert nur im Browser; die Mappe wird hier absichtlich NICHT gemerkt
@@ -29,12 +30,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const AKKORDE = ['C', 'A', 'G', 'E', 'F', 'D', 'Am', 'Em', 'Dm', 'C7', 'A7', 'G7', 'E7', 'D7', 'B7', 'Am7', 'Em7', 'Dm7', 'Bm7'];
     const TOOL_NAMEN = { unterricht: 'Lektionen', uebetimer: 'Übe-Timer', wuerfel: 'Würfel', gespraech: 'Schülergespräch', lernziele: 'Lernlandkarte' };
 
-    // Die geöffnete Mappe (null = keine). Sie liegt nur im Arbeitsspeicher.
+    // Alle offenen Mappen, z. B. die eines Unterrichtstages: [ { mappe, datei, gesichert } ].
+    // Sie liegen nur im Arbeitsspeicher. «gesichert» ist der Inhalt beim ersten Anzeigen bzw. letzten
+    // Speichern. Weicht er ab, gibt es ungespeicherte Änderungen; beim Wechseln bleiben sie erhalten.
+    let offen = [];
+    // Die angezeigte Mappe (null = keine, dann ist die Übersicht zu sehen).
     let mappe = null;
-    // Inhalt beim Öffnen bzw. letzten Speichern. Weicht er ab, gibt es ungespeicherte Änderungen.
-    let gesichert = '';
-    const inhalt = () => (mappe ? JSON.stringify([mappe.name, mappe.tools]) : '');
-    const verlierenOk = (frage) => inhalt() === gesichert || confirm(`${frage} Die Änderungen an der offenen Mappe sind noch nicht gespeichert und gehen verloren.`);
+    const eintrag = () => offen.find((e) => e.mappe === mappe);
+    const inhalt = (m) => JSON.stringify([m.name, m.tools]);
+    const geaendert = (e) => e.gesichert !== undefined && inhalt(e.mappe) !== e.gesichert;
 
     // ---------- Zeit und Datum ----------
     // Sekunden → lesbarer Text wie «1 h 05 min», «3 min 20 s» oder «45 s».
@@ -297,6 +301,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Arbeitsblätter: Kommt eines aus dem Baukasten zurück, liegt es bei der offenen Lektion.
     Blaetter.start({
         mappe: () => mappe,
+        bereit: (m) => offen.some((e) => e.mappe === m),
         angenommen: (id) => {
             const l = Lektion.blattDazu(mappe, id);
             lektionZeigen();
@@ -325,22 +330,84 @@ document.addEventListener('DOMContentLoaded', () => {
         lektionZeigen();
         gespraechZeigen();
         planZeigen(mappe.tools.uebetimer);
-        gesichert = inhalt();
+        $('#mappeUebersicht').hidden = true;
+        $('#mappeAlle').hidden = offen.length < 2;
+        $('#mappeAlle').textContent = `← Alle Mappen (${offen.length})`;
+        const e = eintrag();
+        if (e.gesichert === undefined) e.gesichert = inhalt(mappe);
         $('#mappeInhalt').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    // Datei ausgewählt: mappe.js liest und prüft sie. then = «wenn fertig», catch = «bei Fehler».
+    // Eine der offenen Mappen anzeigen
+    function wechseln(e) {
+        mappe = e.mappe;
+        $('#mappeMeldung').textContent = '';
+        anzeigen();
+    }
+    // Die Übersicht über alle offenen Mappen (uebersicht.js). Sie ist weg, sobald eine Mappe angezeigt
+    // wird: So sieht niemand die Namen der anderen, wenn das Gerät auf dem Tisch liegt.
+    function uebersichtZeigen(hinweis) {
+        mappe = null;
+        $('#mappeInhalt').hidden = true;
+        $('#mappeUebersicht').hidden = false;
+        $('#uebersichtMeldung').textContent = hinweis || '';
+        Uebersicht.zeigen(offen, $('#uebersichtInhalt'), geaendert, wechseln);
+        $('#mappeUebersicht').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    $('#mappeAlle').addEventListener('click', () => uebersichtZeigen());
+    $('#alleSchliessen').addEventListener('click', () => {
+        const n = offen.filter(geaendert).length;
+        if (n && !confirm(`Alle Mappen schliessen? Bei ${n} ${n === 1 ? 'Mappe sind Änderungen' : 'Mappen sind Änderungen'} noch nicht gespeichert und gehen verloren.`)) return;
+        offen = [];
+        $('#mappeUebersicht').hidden = true;
+        $('#uebersichtInhalt').textContent = '';
+        $('#mappeMeldung').textContent = 'Alle Mappen geschlossen.';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Eingelesene Mappen zu den offenen legen → { neue: Einträge, meldungen: Texte }
+    // Dieselbe Mappe erkennt man am Zeitpunkt des Anlegens und am Namen. Werden mehrere Fassungen
+    // zusammen gewählt, zählt die neuste. Ungespeicherte Änderungen werden nie überschrieben.
+    function dazulegen(gelesen) {
+        const wer = (m) => m.erstellt + '|' + m.name.trim().toLowerCase();
+        const neuste = new Map(), neue = [], meldungen = [];
+        for (const g of gelesen) {
+            const da = neuste.get(wer(g.mappe));
+            if (da) meldungen.push(`Von ${Uebersicht.titel(g)} waren mehrere Fassungen dabei, geöffnet ist die neuste.`);
+            if (!da || String(g.mappe.geaendert || '') > String(da.mappe.geaendert || '')) neuste.set(wer(g.mappe), g);
+        }
+        for (const [k, g] of neuste) {
+            const alt = offen.find((e) => wer(e.mappe) === k);
+            if (alt && geaendert(alt)) {
+                meldungen.push(`${Uebersicht.titel(alt)} ist schon offen und noch nicht gespeichert. Diese Fassung ist geblieben.`);
+                continue;
+            }
+            offen = offen.filter((e) => e !== alt);
+            offen.push(g);
+            neue.push(g);
+        }
+        return { neue, meldungen: [...new Set(meldungen)] };
+    }
+
+    // Dateien ausgewählt: mappe.js liest und prüft sie. Eine einzelne geht direkt auf, mehrere in der Übersicht.
     $('#mappeDatei').addEventListener('change', (e) => {
-        const datei = e.target.files[0];
+        const dateien = [...e.target.files];
         // Auswahl leeren, damit dieselbe Datei nochmals gewählt werden kann.
         e.target.value = '';
-        if (!datei) return;
-        Mappe.oeffnen(datei).then((m) => {
-            if (!verlierenOk('Andere Mappe öffnen?')) return;
-            mappe = m;
+        if (!dateien.length) return;
+        const fehler = [];
+        // Jede Datei für sich lesen: Eine falsche Datei hält die anderen nicht auf
+        Promise.all(dateien.map((d) => Mappe.oeffnen(d).then((m) => ({ mappe: m, datei: d.name }), (err) => {
+            fehler.push(dateien.length > 1 ? `${d.name}: ${err.message}` : err.message);
+            return null;
+        }))).then((alle) => {
+            const gelesen = alle.filter(Boolean);
+            if (!gelesen.length) { $('#mappeMeldung').textContent = fehler.join(' '); return; }
+            const { neue, meldungen } = dazulegen(gelesen), texte = [...meldungen, ...fehler];
             $('#mappeMeldung').textContent = '';
-            anzeigen();
-        }).catch((err) => { $('#mappeMeldung').textContent = err.message; });
+            if (dateien.length === 1 && neue.length === 1) wechseln(neue[0]);
+            else uebersichtZeigen(texte.join(' '));
+        });
     });
 
     // Kann das Gerät Dateien teilen (iPad, Handy), heisst der Knopf «teilen», sonst «speichern».
@@ -350,7 +417,7 @@ document.addEventListener('DOMContentLoaded', () => {
         knopf.textContent = teilen ? '↗ Mappe teilen' : '⬇ Mappe speichern';
         knopf.addEventListener('click', () => {
             if (!mappe) return;
-            const stand = inhalt();
+            const e = eintrag(), stand = inhalt(mappe);   // merken: Bis das Teilen fertig ist, kann eine andere Mappe offen sein
             const gespeichert = () => {
                 const alt = knopf.textContent;
                 knopf.textContent = 'Gespeichert ✓';
@@ -359,19 +426,19 @@ document.addEventListener('DOMContentLoaded', () => {
             // Kann der Browser die Datei doch nicht teilen, wird sie heruntergeladen
             if (teilen) {
                 Mappe.teilen(mappe).then((r) => {
-                    if (r !== 'abgebrochen') gesichert = stand;
+                    if (r !== 'abgebrochen') e.gesichert = stand;
                     if (r === 'heruntergeladen') gespeichert();
                 });
                 return;
             }
             Mappe.herunterladen(mappe);
-            gesichert = stand;
+            e.gesichert = stand;
             gespeichert();
         });
     }
     weitergebenKnopf($('#mappeWeitergeben'));
     // Vor dem Schliessen des Fensters warnen, wenn noch etwas ungespeichert ist
-    window.addEventListener('beforeunload', (e) => { if (inhalt() !== gesichert) e.preventDefault(); });
+    window.addEventListener('beforeunload', (e) => { if (offen.some(geaendert)) e.preventDefault(); });
 
     // ---------- Mappe als Textdatei (lesbar, z. B. für Mail oder Notizen) ----------
     function mappeText() {
@@ -477,10 +544,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Neue, leere Mappe – z. B. für eine neue Schülerin mit dem ersten Übeplan
     $('#mappeNeu').addEventListener('click', () => {
-        if (!verlierenOk('Neue Mappe beginnen?')) return;
-        mappe = Mappe.neu();
-        $('#mappeMeldung').textContent = '';
-        anzeigen();
+        const e = { mappe: Mappe.neu(), datei: '' };
+        offen.push(e);
+        wechseln(e);
         $('#blockLektion').open = true;
         $('#mappeName').focus({ preventScroll: true });
     });
@@ -505,9 +571,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     $('#mappeDrucken').addEventListener('click', () => window.print());
     $('#mappeSchliessen').addEventListener('click', () => {
-        if (!verlierenOk('Mappe schliessen?')) return;
+        const e = eintrag();
+        if (geaendert(e) && !confirm('Mappe schliessen? Die Änderungen sind noch nicht gespeichert und gehen verloren.')) return;
+        offen = offen.filter((x) => x !== e);
+        if (offen.length) { uebersichtZeigen(); return; }
         mappe = null;
-        gesichert = '';
         $('#mappeInhalt').hidden = true;
         $('#mappeMeldung').textContent = 'Mappe geschlossen.';
         window.scrollTo({ top: 0, behavior: 'smooth' });

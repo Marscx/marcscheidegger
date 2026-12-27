@@ -50,7 +50,7 @@ OUT = os.path.dirname(os.path.abspath(__file__))
 # Cache-Version: Browser merken sich CSS/JS lange. Wird diese Zahl erhöht, hängt an
 # den Links ein neues "?v=…" und alle Besucher laden die geänderte Datei neu.
 # → Nach jeder Änderung an site.css oder site.js um 1 erhöhen.
-V = 38
+V = 39
 
 # Hauptnavigation oben: (Datei, Beschriftung) – Reihenfolge = Reihenfolge im Menü
 NAV = [("index.html", "Home"), ("projekte.html", "Projekte"), ("chronologie.html", "Chronologie"),
@@ -1092,6 +1092,7 @@ anleitung = f"""        <!-- ===== SEITENKOPF: das Konzept ===== -->
                 <ul class="kurz">
                     <li><b>Immer über die Seite öffnen.</b> Ein Doppelklick auf die Datei zeigt nur Text. Öffne zuerst die Webseite und wähle dort die Datei.</li>
                     <li><b>Vor dem Schliessen speichern.</b> Die Seite Übemappe merkt sich nichts. Nach Änderungen auf «Mappe teilen» tippen; auf dem iPad dann «In Dateien sichern».</li>
+                    <li><b>Mehrere Mappen auf einmal.</b> Wähle auf der Seite Übemappe alle Mappen des Unterrichtstages aus. Eine Übersicht zeigt pro Person Auftrag und Stand, und du wechselst mit einem Tippen. Speichere jede Mappe nach der Lektion.</li>
                     <li><b>Mit der neusten Datei weiterarbeiten.</b> Das Datum steht im Namen. Zwei Fassungen der gleichen Mappe lassen sich nicht zusammenführen.</li>
                     <li><b>Ein fester Ort hilft.</b> Zum Beispiel ein Ordner pro Schülerin oder Schüler. Der Name in der Mappe ist freiwillig.</li>
                     <li><b>Deine Daten bleiben bei dir.</b> Die Seiten lesen die Datei nur im Browser, nichts wird hochgeladen.</li>
@@ -1118,12 +1119,28 @@ mappe_seite = """        <!-- ===== SEITENKOPF ===== -->
                 <p class="lead">Übe-Journal aus dem Übe-Timer, Lernstand aus Würfel und Lernlandkarte auf einen Blick, das ganze Schuljahr im Überblick, dazu Lektionen mit Auftrag, Schülergespräch und Übeplan.</p>
                 <div class="btns">
                     <label class="btn" for="mappeDatei">📂 Mappe öffnen</label>
-                    <input id="mappeDatei" type="file" accept=".json,application/json" hidden>
+                    <input id="mappeDatei" type="file" accept=".json,application/json" multiple hidden>
                     <button type="button" class="btn ghost" id="mappeNeu">＋ Neue Mappe</button>
                     <a class="btn ghost" href="anleitung.html">So funktioniert es</a>
                 </div>
-                <p class="mappe-schutz">Die Mappe wird nur in deinem Browser angezeigt. Nichts wird hochgeladen oder gespeichert – nach dem Schliessen der Seite ist sie wieder weg.</p>
+                <p class="mappe-schutz">Du kannst mehrere Mappen auf einmal auswählen, zum Beispiel alle eines Unterrichtstages. Sie werden nur in deinem Browser angezeigt. Nichts wird hochgeladen oder gespeichert – nach dem Schliessen der Seite sind sie wieder weg.</p>
                 <p class="mappe-meldung" id="mappeMeldung" role="status"></p>
+            </div>
+        </section>
+
+        <!-- ===== ÜBERSICHT ÜBER MEHRERE MAPPEN (js/uebersicht.js) ===== -->
+        <section class="section mappe-seite" id="mappeUebersicht" hidden>
+            <div class="wrap">
+                <div class="mappe-kopf">
+                    <h2>Alle Mappen</h2>
+                    <div class="btns mappe-aktionen">
+                        <label class="btn ghost" for="mappeDatei">＋ Weitere Mappen</label>
+                        <button type="button" class="btn ghost" id="alleSchliessen">Alle schliessen</button>
+                    </div>
+                </div>
+                <p class="mappe-meldung" id="uebersichtMeldung" role="status"></p>
+                <div id="uebersichtInhalt"></div>
+                <p class="mappe-hinweis fd-fuss">Auf einen Namen tippen öffnet die Mappe. Geübt: ✓ ja, ~ etwas, ✗ nein, ? weiss nicht, das Neuste rechts. Speichere jede Mappe nach der Lektion.</p>
             </div>
         </section>
 
@@ -1140,6 +1157,7 @@ mappe_seite = """        <!-- ===== SEITENKOPF ===== -->
                         </label>
                     </div>
                     <div class="btns mappe-aktionen">
+                        <button type="button" class="btn ghost" id="mappeAlle" hidden>← Alle Mappen</button>
                         <button type="button" class="btn ghost" id="alleAuf">Alle aufklappen</button>
                         <button type="button" class="btn ghost" id="mappeText">⬇ Als Text</button>
                         <button type="button" class="btn ghost" id="mappeDrucken">Drucken / PDF</button>
@@ -1223,7 +1241,7 @@ mappe_seite = """        <!-- ===== SEITENKOPF ===== -->
         </section>
 """
 page("mappe.html", "Übemappe", "Übemappe ansehen: Übe-Journal und Lernstand aus den Übe-Tools von Marc Scheidegger – nur im Browser, ohne Upload.",
-     mappe_seite, current="lernen.html", skripte=("js/mappe.js", "js/lernziele.js", "js/gespraech.js", "js/blaetter.js", "js/lektion.js", "js/faden.js", "js/mappe-seite.js"))
+     mappe_seite, current="lernen.html", skripte=("js/mappe.js", "js/lernziele.js", "js/gespraech.js", "js/blaetter.js", "js/lektion.js", "js/faden.js", "js/uebersicht.js", "js/mappe-seite.js"))
 
 # ---------------------------------------------------------------- Seite: Kontakt
 kontakt = f"""        <!-- ===== SEITENKOPF ===== -->

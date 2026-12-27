@@ -58,7 +58,7 @@ const Blaetter = (() => {
     // ---------- Übergabe ----------
     // Offene Tabs: Kennung des Blatts → { fenster, mappe, ziel, nachricht }
     const offen = new Map();
-    let seite = null;   // { mappe(): geöffnete Mappe, angenommen(id): Text für die Rückmeldung }
+    let seite = null;   // { mappe(): angezeigte Mappe, bereit(m): in der Übersicht noch offen?, angenommen(id): Text für die Rückmeldung }
 
     function tab(mappe, id, ziel, art, datei) {
         const fenster = window.open(CAGED + '/uebergabe.html', '_blank');
@@ -85,6 +85,7 @@ const Blaetter = (() => {
             const antwort = (ok, text) => e.source.postMessage({ art: 'mappe-antwort', kennung: x.kennung, ok, text }, CAGED);
             const o = offen.get(x.kennung);
             // Nur annehmen, wenn genau die Mappe noch offen ist, aus der das Blatt kam
+            if (o && seite.mappe() !== o.mappe && seite.bereit(o.mappe)) { antwort(false, 'Auf der Seite Übemappe ist gerade eine andere Mappe zu sehen. Öffne dort in der Übersicht die Mappe, zu der dieses Blatt gehört, und tippe hier noch einmal.'); return; }
             if (!o || seite.mappe() !== o.mappe) { antwort(false, 'Diese Mappe ist nicht mehr offen. Sichere das Blatt im Baukasten als Datei, öffne die Mappe und wähle die Datei bei der Lektion.'); return; }
             try {
                 ablegen(o.mappe, { id: x.kennung, ...(o.ziel ? { ziel: o.ziel } : {}), ...lesen(x.datei) });

@@ -29,6 +29,8 @@ const Faden = (() => {
     const lang = (d) => datum(d).toLocaleDateString('de-CH', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
     const isoTag = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
+    const tageSeit = (l) => Math.round((datum(isoTag(new Date())) - datum(l.datum)) / 864e5);
+
     // ---------- Rechnen ----------
     // Die neuste Fassung des Gesprächs mit Lernzielen (oder null)
     function gespraech(mappe) {
@@ -176,7 +178,7 @@ const Faden = (() => {
         const gefragt = jahr.filter((l) => ['ja', 'etwas', 'nein'].includes(l.geuebt));
         const punkte = jahr.flatMap((l) => l.auftrag).filter((a) => a.erledigt);
         const neuste = gehalten[gehalten.length - 1];
-        const tage = Math.round((datum(isoTag(new Date())) - datum(neuste.datum)) / 864e5);
+        const tage = tageSeit(neuste);
         const d = el('div', 'mappe-zahlen');
         [
             [tage <= 0 ? 'heute' : tage === 1 ? 'gestern' : `vor ${tage} Tagen`, 'letzte Lektion'],
@@ -255,5 +257,18 @@ const Faden = (() => {
         box.append(d);
     }
 
-    return { zeigen };
+    // Das Wichtigste in Kürze, für die Übersicht über mehrere Mappen (uebersicht.js)
+    function kurz(mappe) {
+        const gehalten = Lektion.liste(mappe).filter((l) => !l.ausgefallen), st = LERNZIELE.staende(mappe.tools.lernziele);
+        const neuste = gehalten[gehalten.length - 1], mitAuftrag = gehalten.slice().reverse().find((l) => l.auftrag.some((a) => (a.thema || '').trim()));
+        return {
+            tage: neuste ? tageSeit(neuste) : null,
+            auftrag: mitAuftrag ? mitAuftrag.auftrag.filter((a) => (a.thema || '').trim()).map((a) => a.thema.trim()).join(', ') : '',
+            geuebt: gehalten.map((l) => l.geuebt).filter((x) => ['ja', 'etwas', 'nein', 'unbekannt'].includes(x)).slice(-6),
+            dran: LERNZIELE.mitStand(st, 'dran').map((z) => z.name),
+            liegt: liegt(mappe, gehalten, st).map((x) => (x.ziel ? x.ziel.name : x.thema)),
+        };
+    }
+
+    return { zeigen, kurz };
 })();

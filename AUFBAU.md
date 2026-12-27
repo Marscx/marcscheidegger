@@ -28,6 +28,7 @@ Darum gilt: **Erzeugte Dateien nie von Hand ändern.** Beim nächsten `python3 b
 | `js/lektion.js` | Lektion festhalten: Rückblick, Lernziele, Auftrag, Text für Eleno | ja |
 | `js/blaetter.js` | Arbeitsblätter in der Mappe, Übergabe an den Baukasten (Gegenseite: `blattdatei.js` im Projekt CAGEDSystem) | ja |
 | `js/faden.js` | Roter Faden: Übersicht über die letzten Lektionen und Vorschläge | ja |
+| `js/uebersicht.js` | Übersicht über mehrere offene Mappen, eine Zeile pro Person | ja |
 | `js/gespraech.js` | Schülergespräch und Schuljahr-Übersicht in der Übemappe | ja |
 | `js/lernziele.js` | Alle Lernziele der Lernlandkarte | nein, Kopie aus dem Projekt CAGEDSystem |
 | `js/mappe.js` | Lesen, Speichern und Teilen der Mappe | in allen Übe-Tools gleich |
@@ -54,6 +55,7 @@ den Server.
 ```
 Datei wählen  →  mappe.js prüft sie  →  mappe-seite.js zeigt Journal, Würfel und Übeplan
                                      →  faden.js zeigt die Übersicht über die Lektionen
+                                     →  uebersicht.js zeigt eine Zeile pro Person, wenn mehrere offen sind
                                      →  lektion.js zeigt das Formular der Lektion
                                      →  gespraech.js zeigt Schuljahr und Schülergespräch
 ```
