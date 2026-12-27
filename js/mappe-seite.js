@@ -294,6 +294,15 @@ document.addEventListener('DOMContentLoaded', () => {
     function gespraechZeigen() {
         Gespraech.zeigen(mappe, $('#gespraechInhalt'), () => ohneSprung('#blockGespraech', () => { zieleZeigen(mappe.tools.lernziele); lektionZeigen(); }));
     }
+    // Arbeitsblätter: Kommt eines aus dem Baukasten zurück, liegt es bei der offenen Lektion.
+    Blaetter.start({
+        mappe: () => mappe,
+        angenommen: (id) => {
+            const l = Lektion.blattDazu(mappe, id);
+            lektionZeigen();
+            return `In der Mappe, bei der Lektion vom ${Lektion.tag(l.datum)}. Speichere die Mappe dort noch.`;
+        },
+    });
     // Interessen und Abmachungen aus dem Gespräch gehen in die Vorschläge des roten Fadens ein
     $('#gespraechInhalt').addEventListener('click', () => { if (mappe) ohneSprung('#blockGespraech', fadenZeigen); });
     // Nach dem Öffnen alle Abschnitte füllen. Teile, die in der Mappe fehlen, bleiben versteckt.

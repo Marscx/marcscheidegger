@@ -11,6 +11,7 @@
 //       ziele: [ kennung ],            // heute gemacht (Lernziele aus lernziele.js)
 //       neuDran: [ kennung ],          // davon: erst diese Lektion hat sie auf «dran» gesetzt
 //       stuecke: [ "…" ],
+//       blaetter: [ kennung ],         // Arbeitsblätter dieser Lektion (die Blätter selbst: blaetter.js)
 //       auftrag: [ { thema, ziel?, minuten, erledigt?: "ja" | "teils" | "nein" } ],
 //       notiz: "…" } ] }
 // «erledigt» steht beim Auftrag selbst: Es wird in der nächsten Lektion angetippt.
@@ -45,7 +46,7 @@ const Lektion = (() => {
         if (!t || !Array.isArray(t.lektionen)) return [];
         t.lektionen = t.lektionen.filter((l) => l && l.datum);
         for (const l of t.lektionen) {
-            for (const k of ['ziele', 'neuDran', 'stuecke', 'auftrag']) if (!Array.isArray(l[k])) l[k] = [];
+            for (const k of ['ziele', 'neuDran', 'stuecke', 'blaetter', 'auftrag']) if (!Array.isArray(l[k])) l[k] = [];
         }
         t.lektionen.sort((a, b) => a.datum.localeCompare(b.datum));
         return [...t.lektionen];   // eine Kopie der Liste, damit niemand aus Versehen Lektionen aus der Mappe nimmt
@@ -63,7 +64,7 @@ const Lektion = (() => {
             id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
             geaendert: new Date().toISOString(),
             datum: isoTag(new Date()), ausgefallen: false, geuebt: '',
-            ziele: [], neuDran: [], stuecke: [], auftrag: [], notiz: '',
+            ziele: [], neuDran: [], stuecke: [], blaetter: [], auftrag: [], notiz: '',
         };
         t.lektionen.push(l);
         return l;
@@ -95,6 +96,7 @@ const Lektion = (() => {
             if (v) zeile('Auftrag vom letzten Mal', auftrag(v.auftrag, (a) => (a.erledigt ? ` (${name(ERLEDIGT, a.erledigt)})` : '')));
             zeile('Gemacht', zieleVon(l).map((x) => x.name).join(', '));
             zeile('Stücke', l.stuecke.join(', '));
+            zeile('Arbeitsblätter', l.blaetter.map((id) => Blaetter.finden(mappe, id)).filter(Boolean).map((b) => b.titel).join(', '));
             zeile('Sitzt neu', zieleVon(l).filter(neuHier).map((x) => x.name).join(', '));
             zeile('Auftrag', auftrag(l.auftrag, (a) => ` (${a.minuten} min)`));
         }
@@ -281,7 +283,9 @@ const Lektion = (() => {
                 a.target = '_blank';
                 a.rel = 'noopener';
                 links.append(a, el('span', 'ziel-werte', `${LERNZIELE.BEREICHE[z.bereich - 1].name}, Stufe ${z.stufe}`));
-                li.append(links);
+                const rechts = el('div', 'gz-knoepfe'), blatt = Blaetter.zielKnopf(mappe, z);
+                li.append(links, rechts);
+                if (blatt) rechts.append(blatt);
                 if (istNeuste()) {
                     const d = el('div', 'gz-wahl');
                     d.setAttribute('role', 'group');
@@ -291,7 +295,7 @@ const Lektion = (() => {
                         b.className = id;
                         d.append(b);
                     });
-                    li.append(d);
+                    rechts.append(d);
                 }
                 gewaehlt.append(li);
             }
@@ -319,6 +323,59 @@ const Lektion = (() => {
                 beruehrt(l);
                 alles();
             })));
+        };
+
+        // --- Arbeitsblätter aus dem Baukasten (Übergabe und Daten: blaetter.js) ---
+        const blaetter = abschnitt('Arbeitsblätter', 'Der Baukasten öffnet sich in einem neuen Tab. Mit «In die Mappe» kommt das Blatt hierher zurück, samt Handschrift.');
+        const blattListe = el('ol', 'ziele'), blattChips = el('div', 'lk-chips'), blattMeldung = el('p', 'mappe-meldung');
+        const weitere = el('details', 'mappe-unter'), weitereTitel = el('summary'), weitereListe = el('ol', 'ziele');
+        const blattDatei = el('input');
+        blattDatei.type = 'file';
+        blattDatei.accept = '.json,application/json';
+        blattDatei.hidden = true;
+        blattDatei.addEventListener('change', () => {
+            const d = blattDatei.files[0];
+            blattDatei.value = '';
+            if (!d) return;
+            Blaetter.ausDatei(mappe, d).then((id) => { l.blaetter.push(id); beruehrt(l); blattMeldung.textContent = ''; alles(); })
+                .catch((e) => { blattMeldung.textContent = e.message; });
+        });
+        blattChips.append(chip('blatt-neu', '＋ Leeres Blatt', null, () => Blaetter.neu(mappe)), chip('blatt-datei', '＋ Gesicherte Blattdatei', null, () => blattDatei.click()), blattDatei);
+        blattMeldung.setAttribute('role', 'status');
+        weitere.append(weitereTitel, weitereListe);
+        blaetter.append(blattListe, blattChips, blattMeldung, weitere);
+        const blattZeile = (b, ...knoepfe) => {
+            const li = el('li', 'gz-zeile'), links = el('div'), rechts = el('div', 'gz-knoepfe');
+            links.append(el('span', 'ziel-name', b.titel), el('span', 'ziel-werte', `Stand ${tag(isoTag(new Date(b.geaendert)))} · ${Blaetter.groesse(b.inhalt.length)}`));
+            const auf = chip('blatt-auf-' + b.id, 'Öffnen', null, () => Blaetter.oeffnen(mappe, b));
+            auf.setAttribute('aria-label', 'Öffnen: ' + b.titel);
+            rechts.append(auf, ...knoepfe);
+            li.append(links, rechts);
+            return li;
+        };
+        const blaetterZeigen = () => {
+            const hier = l.blaetter.map((id) => Blaetter.finden(mappe, id)).filter(Boolean);
+            const rest = Blaetter.liste(mappe).filter((b) => !hier.includes(b)).reverse();
+            blattListe.textContent = '';
+            hier.forEach((b) => {
+                const weg = chip('blatt-weg-' + b.id, '✕', null, () => { l.blaetter = l.blaetter.filter((x) => x !== b.id); beruehrt(l); alles(); });
+                weg.title = 'Aus dieser Lektion nehmen. Das Blatt bleibt in der Mappe.';
+                weg.setAttribute('aria-label', `${b.titel} aus dieser Lektion nehmen`);
+                blattListe.append(blattZeile(b, weg));
+            });
+            weitere.hidden = !rest.length;
+            weitereTitel.textContent = `Weitere Blätter in dieser Mappe (${rest.length})`;
+            weitereListe.textContent = '';
+            rest.forEach((b) => weitereListe.append(blattZeile(b,
+                chip('blatt-dazu-' + b.id, '＋ Zu dieser Lektion', null, () => { l.blaetter.push(b.id); beruehrt(l); alles(); }),
+                chip('blatt-loeschen-' + b.id, 'Löschen', null, () => {
+                    if (!confirm(`«${b.titel}» ganz aus der Mappe löschen, samt Handschrift? Es verschwindet auch aus früheren Lektionen.`)) return;
+                    Blaetter.loeschen(mappe, b.id);
+                    alles();
+                }))));
+            const n = Blaetter.alle(mappe);
+            if (n > Blaetter.GROSS) blattMeldung.textContent = `Die Blätter in dieser Mappe brauchen ${Blaetter.groesse(n)}. Übe-Timer, Würfel und Landkarte können so grosse Mappen vielleicht nicht mehr im Browser behalten. Lösche, was du nicht mehr brauchst; am meisten Platz brauchen Ausschnitte aus PDFs.`;
+            else if (/^Die Blätter in dieser/.test(blattMeldung.textContent)) blattMeldung.textContent = '';
         };
 
         // --- Auftrag = Übeplan ---
@@ -417,10 +474,11 @@ const Lektion = (() => {
             });
             ausfall.textContent = '';
             ausfall.append(chip('ausgefallen', 'Ausgefallen', !!l.ausgefallen, () => { l.ausgefallen = !l.ausgefallen; beruehrt(l); alles(); }));
-            [rueck, heute, stuecke, auftrag].forEach((s) => { s.hidden = !!l.ausgefallen; });
+            [rueck, heute, stuecke, blaetter, auftrag].forEach((s) => { s.hidden = !!l.ausgefallen; });
             rueckZeigen();
             zieleZeigen();
             stueckeZeigen();
+            blaetterZeigen();
             zeilenZeigen();
             vorschlaegeZeigen();
             textZeigen();
@@ -436,5 +494,16 @@ const Lektion = (() => {
     // Eine bestimmte Lektion im Formular öffnen (danach zeigen() aufrufen)
     const waehlen = (mappe, l) => { gezeigteMappe = mappe; offen = l; };
 
-    return { zeigen, text, waehlen, liste: lektionen, vorherige, zieleVon, lektionText };
+    // Ein Blatt kommt aus dem Baukasten zurück: zur offenen Lektion legen. Gibt es noch keine, eine für heute beginnen.
+    function blattDazu(mappe, id) {
+        const alle = lektionen(mappe);
+        const l = (gezeigteMappe === mappe && alle.includes(offen) && offen) || neuste(mappe) || neue(mappe);
+        waehlen(mappe, l);
+        if (!Array.isArray(l.blaetter)) l.blaetter = [];
+        if (!l.blaetter.includes(id)) l.blaetter.push(id);
+        l.geaendert = new Date().toISOString();
+        return l;
+    }
+
+    return { zeigen, text, tag, blattDazu, waehlen, liste: lektionen, vorherige, zieleVon, lektionText };
 })();

@@ -1,0 +1,119 @@
+'use strict';
+
+// =============================================================================
+// Arbeitsblätter in der Übemappe (Seite mappe.html)
+// =============================================================================
+// Blätter aus dem Arbeitsblatt-Baukasten (caged.marcscheidegger.ch) liegen im Teil "unterricht":
+//   blaetter: [ { id, geaendert, titel, ziel?, inhalt } ]
+// inhalt = die Blattdatei des Baukastens als Text (JSON), mit Handschrift und Ausschnitten.
+// Als Text, weil die vielen Zahlen der Handschrift die Mappe sonst unnötig aufblähen.
+// Eine Lektion merkt sich nur die Kennungen ihrer Blätter. So gibt es jedes Blatt nur einmal,
+// auch wenn man über mehrere Lektionen daran weiterarbeitet.
+//
+// Übergabe: Das Blatt geht in einen neuen Tab und kommt mit «In die Mappe» zurück. Beide Tabs
+// schicken sich Nachrichten direkt im Browser, nichts geht über einen Server.
+// Die Gegenseite und die Liste der Nachrichten stehen in blattdatei.js im Projekt CAGEDSystem.
+
+const Blaetter = (() => {
+    const CAGED = location.hostname === 'localhost' ? 'http://localhost:8792' : 'https://caged.marcscheidegger.ch';
+    const GROSS = 1500000;   // ab hier warnen (Zeichen, rund 1.5 MB)
+
+    const neueKennung = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+    // ---------- Daten ----------
+    function liste(mappe) {
+        const t = mappe.tools.unterricht;
+        return t && Array.isArray(t.blaetter) ? t.blaetter.filter((b) => b && b.id && typeof b.inhalt === 'string') : [];
+    }
+    const finden = (mappe, id) => liste(mappe).find((b) => b.id === id) || null;
+    const zumZiel = (mappe, zielId) => liste(mappe).filter((b) => b.ziel === zielId).pop() || null;
+    // Neues Blatt ablegen oder ein vorhandenes ersetzen
+    function ablegen(mappe, neu) {
+        const t = Mappe.teil(mappe, 'unterricht', () => ({ version: 1, lektionen: [] }));
+        if (!Array.isArray(t.blaetter)) t.blaetter = [];
+        const da = t.blaetter.find((b) => b && b.id === neu.id), jetzt = new Date().toISOString();
+        if (da) Object.assign(da, neu, { geaendert: jetzt }); else t.blaetter.push({ ...neu, geaendert: jetzt });
+    }
+    function loeschen(mappe, id) {
+        const t = mappe.tools.unterricht;
+        t.blaetter = t.blaetter.filter((b) => !b || b.id !== id);
+        (t.lektionen || []).forEach((l) => { if (l && Array.isArray(l.blaetter)) l.blaetter = l.blaetter.filter((x) => x !== id); });
+    }
+    // Prüft eine Blattdatei; gibt { titel, inhalt } oder wirft einen Fehler mit verständlichem Text
+    function lesen(datei) {
+        if (!datei || datei.art !== 'baukasten-blatt' || typeof datei.blatt !== 'string') throw new Error('Das ist keine Blattdatei aus dem Baukasten.');
+        const titel = (new URLSearchParams(datei.blatt).get('titel') || '').trim().slice(0, 120) || 'Arbeitsblatt';
+        return { titel, inhalt: JSON.stringify(datei) };
+    }
+    const groesse = (n) => (n < 1000000 ? `${Math.max(1, Math.round(n / 1000))} KB` : `${(n / 1000000).toFixed(1)} MB`);
+    const alle = (mappe) => liste(mappe).reduce((s, b) => s + b.inhalt.length, 0);
+
+    // ---------- Vorlage zu einem Lernziel ----------
+    // Die Adresse des passenden Baukasten-Blatts, '' = es gibt keines
+    function vorlage(z) {
+        const a = LERNZIELE.link(z), m = /^blatt\.html#(bau=1.*)$/.exec(a || '');
+        return m ? m[1] : '';
+    }
+
+    // ---------- Übergabe ----------
+    // Offene Tabs: Kennung des Blatts → { fenster, mappe, ziel, nachricht }
+    const offen = new Map();
+    let seite = null;   // { mappe(): geöffnete Mappe, angenommen(id): Text für die Rückmeldung }
+
+    function tab(mappe, id, ziel, art, datei) {
+        const fenster = window.open(CAGED + '/uebergabe.html', '_blank');
+        if (!fenster) { alert('Der Browser hat den neuen Tab blockiert. Erlaube Pop-ups für diese Seite und versuche es noch einmal.'); return; }
+        offen.set(id, { fenster, mappe, ziel, nachricht: { art: 'mappe-blatt', kennung: id, seite: art, datei } });
+    }
+    // Ein Blatt aus der Mappe öffnen, um weiterzuschreiben oder es zu ändern
+    const oeffnen = (mappe, b) => tab(mappe, b.id, b.ziel, 'blatt', JSON.parse(b.inhalt));
+    // Ein neues Blatt beginnen: leer oder mit der Vorlage zu einem Lernziel
+    const neu = (mappe, z) => tab(mappe, neueKennung(), z ? z.id : '', 'baukasten',
+        { art: 'baukasten-blatt', fassung: 1, blatt: z ? vorlage(z) : 'bau=1', bilder: [] });
+
+    function start(s) {
+        seite = s;
+        window.addEventListener('message', (e) => {
+            const x = e.data;
+            if (e.origin !== CAGED || !x || typeof x !== 'object') return;
+            if (x.art === 'mappe-bereit') {
+                const o = [...offen.values()].reverse().find((y) => y.fenster === e.source);
+                if (o) e.source.postMessage(o.nachricht, CAGED);
+                return;
+            }
+            if (x.art !== 'mappe-zurueck') return;
+            const antwort = (ok, text) => e.source.postMessage({ art: 'mappe-antwort', kennung: x.kennung, ok, text }, CAGED);
+            const o = offen.get(x.kennung);
+            // Nur annehmen, wenn genau die Mappe noch offen ist, aus der das Blatt kam
+            if (!o || seite.mappe() !== o.mappe) { antwort(false, 'Diese Mappe ist nicht mehr offen. Sichere das Blatt im Baukasten als Datei, öffne die Mappe und wähle die Datei bei der Lektion.'); return; }
+            try {
+                ablegen(o.mappe, { id: x.kennung, ...(o.ziel ? { ziel: o.ziel } : {}), ...lesen(x.datei) });
+                antwort(true, seite.angenommen(x.kennung));
+            } catch (f) { console.error(f); antwort(false, 'Das hat nicht geklappt. Sichere das Blatt im Baukasten als Datei.'); }
+        });
+    }
+
+    // Eine Blattdatei vom Gerät ablegen → Promise mit der Kennung
+    const ausDatei = (mappe, datei) => datei.text().then((t) => {
+        let x;
+        try { x = JSON.parse(t); } catch (e) { x = null; }
+        const id = neueKennung();
+        ablegen(mappe, { id, ...lesen(x) });
+        return id;
+    });
+
+    // Knopf zu einem Lernziel: das vorhandene Blatt öffnen oder ein neues aus der Vorlage; null = kein Blatt
+    function zielKnopf(mappe, z) {
+        const da = zumZiel(mappe, z.id);
+        if (!da && !vorlage(z)) return null;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn ghost klein';
+        b.textContent = da ? 'Blatt öffnen' : '＋ Arbeitsblatt';
+        b.setAttribute('aria-label', `${da ? 'Blatt öffnen' : 'Neues Arbeitsblatt'}: ${z.name}`);
+        b.addEventListener('click', () => { if (da) oeffnen(mappe, da); else neu(mappe, z); });
+        return b;
+    }
+
+    return { GROSS, liste, finden, loeschen, groesse, alle, oeffnen, neu, start, ausDatei, zielKnopf };
+})();

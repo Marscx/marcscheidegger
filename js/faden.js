@@ -129,7 +129,7 @@ const Faden = (() => {
             box.append(el('h4', '', titel));
             if (!l.length) { box.append(el('p', 'mappe-hinweis', leer)); return; }
             const ol = el('ol', 'ziele');
-            l.forEach((e) => ol.append(zeile(e, st, (stand) => setzen(wo, e, stand))));
+            l.forEach((e) => ol.append(zeile(mappe, e, st, (stand) => setzen(wo, e, stand))));
             box.append(ol);
         };
         abschnitt('liegt', 'Liegen geblieben', liegt(mappe, gehalten, st), gehalten.length > LIEGT_NACH ? 'Nichts, alles ist in Bewegung.' : '');
@@ -143,7 +143,7 @@ const Faden = (() => {
     }
 
     // Eine Zeile: Ziel mit Grund und Stand-Knöpfen, oder ein freier Auftrag ohne Knöpfe
-    function zeile(e, st, setzen) {
+    function zeile(mappe, e, st, setzen) {
         const li = el('li', 'gz-zeile'), links = el('div');
         if (!e.ziel) { links.append(el('span', 'ziel-name', e.thema), el('span', 'ziel-werte', e.grund)); li.append(links); return li; }
         const z = e.ziel, a = el('a', 'ziel-name', z.name), d = el('div', 'gz-wahl');
@@ -162,7 +162,10 @@ const Faden = (() => {
             b.addEventListener('click', () => { if (stand !== id) setzen(id); });
             d.append(b);
         });
-        li.append(links, d);
+        const rechts = el('div', 'gz-knoepfe'), blatt = Blaetter.zielKnopf(mappe, z);
+        if (blatt) rechts.append(blatt);
+        rechts.append(d);
+        li.append(links, rechts);
         return li;
     }
 

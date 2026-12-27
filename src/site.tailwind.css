@@ -23,6 +23,7 @@
 @source "../js/mappe-seite.js";
 @source "../js/lektion.js";
 @source "../js/faden.js";
+@source "../js/blaetter.js";
 
 /* ---------- 2. Farben und Grundwerte ---------- */
 @theme {
@@ -526,6 +527,8 @@
     .lk-timer { @apply mt-3; }
     .lk-form .lk-suche { @apply mt-3 mb-3 max-w-md; }
     .lk-gewaehlt { @apply mt-4; }
+    .lk-form .ziele:not(:empty) + .lk-chips { @apply mt-3; }
+    .lk-form .ziele .lk-chip { @apply min-h-9; }
     .lk-gewaehlt:empty { @apply hidden; }
     .lk-form input + .lk-chips { @apply mt-3; }
     .lk-text { @apply m-0 mb-5 bg-white/[.03] px-4 py-3 font-sans text-sm whitespace-pre-wrap text-night-100 ring-1 ring-white/10 ring-inset; }
