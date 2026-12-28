@@ -211,16 +211,17 @@ const Faden = (() => {
         const raster = el('div', 'bl-raster'), spalten = [el('div'), el('div')];
         raster.append(...spalten);
         box.append(raster);
-        // Eine Karte. zeilen: [ [Text, Zusatz, Link] ]
+        // Eine Karte. zeilen: [ [Text, Zusatz, Link, weitere Links] ]
         const karte = (cls, titel, zusatz, zeilen, leer, ...knoepfe) => {
             const k = el('section', 'bl-karte ' + cls), ul = el('ul');
             k.append(el('h3', '', titel));
             if (zusatz) k.append(el('p', 'bl-zusatz', zusatz));
-            zeilen.forEach(([text, rechts, link]) => {
+            zeilen.forEach(([text, rechts, link, links]) => {
                 const li = el('li'), t = el(link ? 'a' : 'span', 'bl-text', text);
                 if (link) { t.href = link; t.target = '_blank'; t.rel = 'noopener'; }
                 li.append(t);
                 if (rechts) li.append(el('small', '', rechts));
+                if (links && links.length) li.append(Material.linkListe(links));
                 ul.append(li);
             });
             k.append(zeilen.length ? ul : el('p', 'mappe-hinweis', leer));
@@ -232,7 +233,7 @@ const Faden = (() => {
         const l = gehalten.slice().reverse().find((x) => x.auftrag.some((a) => (a.thema || '').trim()));
         const punkte = l ? l.auftrag.filter((a) => (a.thema || '').trim()) : [];
         karte('auftrag', 'Auftrag', l ? `vom ${lang(l.datum)}, zusammen ${punkte.reduce((s, a) => s + (a.minuten || 0), 0)} min` : '',
-            punkte.map((a) => [a.thema.trim(), `${a.minuten} min`]), 'Noch kein Auftrag. Du gibst ihn in der Lektion.');
+            punkte.map((a) => [a.thema.trim(), `${a.minuten} min`, '', Material.links(mappe, a.material)]), 'Noch kein Auftrag. Du gibst ihn in der Lektion.');
 
         const dran = LERNZIELE.mitStand(st, 'dran'), ZEILEN = 6;
         const wuerfeln = dran.length ? [knopf('🎲 Damit würfeln', 'btn ghost klein', () => tun.wuerfel(dran.map((z) => z.id)))] : [];

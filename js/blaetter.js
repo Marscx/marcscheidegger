@@ -13,6 +13,7 @@
 // Übergabe: Das Blatt geht in einen neuen Tab und kommt mit «In die Mappe» zurück. Beide Tabs
 // schicken sich Nachrichten direkt im Browser, nichts geht über einen Server.
 // Entstand das Blatt ohne Mappe, wartet es hier, bis man die Mappe wählt (abholen).
+// Einträge aus der Bibliothek (material.js) kommen auf demselben Weg.
 // Die Gegenseite und die Liste der Nachrichten stehen in blattdatei.js im Projekt CAGEDSystem.
 
 const Blaetter = (() => {
@@ -99,12 +100,13 @@ const Blaetter = (() => {
     // «In die Mappe» im Baukasten öffnet dann mappe.html#blatt. Diese Seite holt das Blatt beim Baukasten ab
     // und hält es bereit, bis jemand die Mappe wählt. Sind in einem anderen Tab schon Mappen offen, geht es
     // dorthin. Sonst öffnete man dieselbe Mappe zweimal, und eine der beiden Fassungen ginge verloren.
-    let wartend = null;   // { titel, inhalt } oder null
+    let wartend = null;   // { titel, inhalt } (Blatt), { titel, material } (Eintrag aus der Bibliothek) oder null
+    const auspacken = (d) => { if (!d || d.art !== 'bibliothek-material') return lesen(d); const m = Material.lesen(d); return { titel: m.titel, material: m }; };
     // s = { offen(): sind hier Mappen offen?, da(): ein Blatt wartet, woanders(): es liegt im anderen Tab }
     function abholen(s) {
         const ICH = neueKennung(), kanal = 'BroadcastChannel' in window ? new BroadcastChannel('uebemappe-blatt') : null;
         let frage = null;   // { nr, datei }, solange unklar ist, ob ein anderer Tab das Blatt nimmt
-        const annehmen = (datei) => { wartend = lesen(datei); s.da(); };
+        const annehmen = (datei) => { wartend = auspacken(datei); s.da(); };
         if (kanal) kanal.onmessage = (e) => {
             const x = e.data || {};
             if (x.art === 'frage' && s.offen()) kanal.postMessage({ art: 'hier', nr: x.nr, tab: ICH });
@@ -113,22 +115,23 @@ const Blaetter = (() => {
                 frage = null;
                 s.woanders();
             }
-            if (x.art === 'blatt' && x.tab === ICH) annehmen(x.datei);
+            if (x.art === 'blatt' && x.tab === ICH) try { annehmen(x.datei); } catch (f) { console.error(f); }
         };
-        if (location.hash !== '#blatt' || !window.opener) return;
+        const VON = { '#blatt': CAGED, '#material': Material.HERKUNFT }[location.hash];
+        if (!VON || !window.opener) return;
         history.replaceState(null, '', location.pathname);
-        const baukasten = window.opener;
+        const absender = window.opener;
         let n = 0;
-        const rufen = () => { if (n++ > 25) clearInterval(uhr); else baukasten.postMessage({ art: 'blatt-bereit' }, CAGED); };
+        const rufen = () => { if (n++ > 25) clearInterval(uhr); else absender.postMessage({ art: 'blatt-bereit' }, VON); };
         const uhr = setInterval(rufen, 400);
         let fertig = false;
         window.addEventListener('message', (e) => {
             const x = e.data;
-            if (fertig || e.origin !== CAGED || e.source !== baukasten || !x || x.art !== 'blatt-neu') return;
+            if (fertig || e.origin !== VON || e.source !== absender || !x || x.art !== 'blatt-neu') return;
             fertig = true;
             clearInterval(uhr);
-            try { lesen(x.datei); } catch (f) { console.error(f); return; }
-            baukasten.postMessage({ art: 'blatt-da' }, CAGED);
+            try { auspacken(x.datei); } catch (f) { console.error(f); return; }
+            absender.postMessage({ art: 'blatt-da' }, VON);
             if (!kanal) { annehmen(x.datei); return; }
             frage = { nr: neueKennung(), datei: x.datei };
             kanal.postMessage({ art: 'frage', nr: frage.nr });
@@ -143,6 +146,13 @@ const Blaetter = (() => {
         ablegen(mappe, { id: kennung, ...(z ? { ziel: z.id } : {}), ...wartend });
         wartend = null;
         return kennung;
+    }
+    // Einen wartenden Eintrag aus der Bibliothek ablegen → Kennung
+    function materialAblegen(mappe) {
+        const m = wartend.material;
+        Material.ablegen(mappe, m);
+        wartend = null;
+        return m.id;
     }
     const gleichnamig = (mappe) => liste(mappe).filter((b) => b.titel === wartend.titel).pop() || null;
 
@@ -169,5 +179,5 @@ const Blaetter = (() => {
     }
 
     return { GROSS, liste, finden, loeschen, groesse, alle, oeffnen, neu, start, ausDatei, zielKnopf,
-        abholen, wartendesAblegen, gleichnamig, wartet: () => wartend, verwerfen: () => { wartend = null; } };
+        abholen, wartendesAblegen, materialAblegen, gleichnamig, wartet: () => wartend, verwerfen: () => { wartend = null; } };
 })();

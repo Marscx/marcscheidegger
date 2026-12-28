@@ -459,6 +459,15 @@
     .plan-zeile { @apply grid grid-cols-[1fr_5rem_auto_auto] items-center gap-2; }
     .plan-zeile input { @apply w-full bg-white/5 px-3 py-2 font-sans text-white ring-1 ring-white/15 ring-inset focus:ring-akzent-500 focus:outline-none; }
     .plan-zeile .einheit { @apply text-sm text-night-300; }
+    .plan-zeile .plan-links { @apply col-span-full -mt-1 text-sm text-night-300; }
+    /* Links aus der Bibliothek (js/material.js) */
+    .mat-links { @apply mt-1 mb-0 grid list-none gap-1 p-0 text-base; }
+    .mat-links li { @apply m-0 border-0 p-0; }
+    .mat-links a { @apply inline-block py-1 text-night-100 underline decoration-white/30 underline-offset-4 hover:decoration-akzent-500; overflow-wrap: anywhere; }
+    .mat-mehr summary { @apply cursor-pointer py-1 text-night-300; }
+    .bl-karte li:has(.mat-links) { @apply flex-wrap; }
+    .bl-karte .mat-links, .bl-karte .mat-mehr { @apply mt-0 basis-full; }
+    .bl-karte .mat-links li { @apply border-0 p-0; }
     .plan-weg { @apply size-9 cursor-pointer border-0 bg-white/5 text-night-100 ring-1 ring-white/15 ring-inset hover:text-white hover:ring-akzent-500; }
     .mappe-seite label.btn, .hero label.btn { @apply cursor-pointer; }
 

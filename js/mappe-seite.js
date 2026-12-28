@@ -224,8 +224,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ---------- Übeplan bearbeiten ----------
     // Eine Zeile des Übeplans: Thema, Minuten, Knopf zum Entfernen.
-    function planZeile(thema, minuten) {
+    function planZeile(thema, minuten, links) {
         const li = el('li', 'plan-zeile');
+        li.links = Array.isArray(links) ? links : [];   // Links aus der Bibliothek gehen beim Bearbeiten nicht verloren
         const t = el('input'); t.type = 'text'; t.className = 'thema'; t.maxLength = 80; t.value = thema || '';
         t.placeholder = 'Thema, z. B. Akkordwechsel C–G'; t.setAttribute('aria-label', 'Thema');
         const m = el('input'); m.type = 'number'; m.className = 'minuten'; m.min = 1; m.max = 600; m.value = minuten || 5;
@@ -233,6 +234,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const weg = el('button', 'plan-weg', '✕'); weg.type = 'button'; weg.title = 'Übung entfernen';
         weg.addEventListener('click', () => li.remove());
         li.append(t, m, el('span', 'einheit', 'min'), weg);
+        if (li.links.length) li.append(el('span', 'plan-links', 'Aus der Bibliothek, ' + Material.anzahl(li.links.length)));
         return li;
     }
     // Den gespeicherten Plan anzeigen; ohne Plan eine leere Zeile.
@@ -240,7 +242,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const ol = $('#planZeilen');
         ol.textContent = '';
         const plan = Array.isArray(t && t.plan) ? t.plan : [];
-        if (plan.length) plan.forEach((p) => ol.append(planZeile(p.thema, Math.max(1, Math.round((p.sekunden || 0) / 60)))));
+        if (plan.length) plan.forEach((p) => ol.append(planZeile(p.thema, Math.max(1, Math.round((p.sekunden || 0) / 60)), p.links)));
         else ol.append(planZeile('', 5));
         $('#planMeldung').textContent = '';
     }
@@ -256,6 +258,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const plan = [...document.querySelectorAll('#planZeilen .plan-zeile')].map((z) => ({
             thema: z.querySelector('.thema').value.trim() || 'Ohne Thema',
             sekunden: Math.max(1, Math.round(Number(z.querySelector('.minuten').value) || 0)) * 60,
+            ...(z.links.length ? { links: z.links } : {}),
         }));
         const t = Mappe.teil(mappe, 'uebetimer', () => ({ version: 1, plan: [], journal: [] }));
         if (!Array.isArray(t.journal)) t.journal = [];
@@ -345,14 +348,15 @@ document.addEventListener('DOMContentLoaded', () => {
             return `In der Mappe, bei der Lektion vom ${Lektion.tag(l.datum)}. Speichere die Mappe dort noch.`;
         },
     });
-    // Ein Blatt aus dem Baukasten wartet auf seine Mappe: Leiste am unteren Rand, bis es abgelegt ist.
+    // Ein Blatt aus dem Baukasten oder ein Eintrag aus der Bibliothek wartet auf seine Mappe: Leiste am unteren Rand, bis es abgelegt ist.
     const seitentitel = document.title;
     function blattZeigen(meldung) {
         const w = Blaetter.wartet(), box = $('#blattWartet'), knoepfe = $('#blattKnoepfe');
         if (!w && !meldung) { if (!box.dataset.fertig) box.hidden = true; return; }
         box.hidden = false;
         box.dataset.fertig = w ? '' : 'ja';   // eine Meldung bleibt stehen, bis man sie schliesst
-        document.title = (w ? '● Arbeitsblatt wartet · ' : '') + seitentitel;
+        const was = w && w.material ? 'Aus der Bibliothek:' : 'Arbeitsblatt';
+        document.title = (w ? (w.material ? '● Bibliothek wartet · ' : '● Arbeitsblatt wartet · ') : '') + seitentitel;
         knoepfe.textContent = '';
         const knopf = (text, tun, cls) => { const b = el('button', cls || 'btn klein', text); b.type = 'button'; b.addEventListener('click', tun); knoepfe.append(b); };
         if (!w) {
@@ -360,19 +364,28 @@ document.addEventListener('DOMContentLoaded', () => {
             knopf('Schliessen', () => { box.hidden = true; box.dataset.fertig = ''; }, 'btn ghost klein');
             return;
         }
-        if (!mappe) $('#blattText').textContent = `Arbeitsblatt «${w.titel}» wartet. ${offen.length ? 'Wähle in der Übersicht die Mappe, in die es gehört.' : 'Öffne die Mappe, in die es gehört.'}`;
+        if (!mappe) $('#blattText').textContent = `${was} «${w.titel}» wartet. ${offen.length ? 'Wähle in der Übersicht die Mappe, in die es gehört.' : 'Öffne die Mappe, in die es gehört.'}`;
         else {
-            const l = Lektion.offene(mappe), da = Blaetter.gleichnamig(mappe);
+            const l = Lektion.offene(mappe), da = w.material ? null : Blaetter.gleichnamig(mappe);
             const wohin = l ? `zur Lektion vom ${Lektion.tag(l.datum)}` : 'zu einer neuen Lektion von heute';
+            const materialAblegen = (alsAuftrag) => {
+                const lektion = Lektion.materialDazu(mappe, Blaetter.materialAblegen(mappe), alsAuftrag);
+                lektionZeigen();
+                fadenZeigen();
+                planZeigen(mappe.tools.uebetimer);
+                blattZeigen(`«${w.titel}» liegt bei der Lektion vom ${Lektion.tag(lektion.datum)}${alsAuftrag ? ', auch im Auftrag' : ''}. Speichere die Mappe noch.`);
+                reiterZeigen('lektion');
+            };
             const ablegen = (id) => {
                 const lektion = Lektion.blattDazu(mappe, Blaetter.wartendesAblegen(mappe, id));
                 lektionZeigen();
                 blattZeigen(`«${w.titel}» liegt bei der Lektion vom ${Lektion.tag(lektion.datum)}. Speichere die Mappe noch.`);
                 reiterZeigen('lektion');
             };
-            $('#blattText').textContent = `Arbeitsblatt «${w.titel}» ${wohin} legen?` + (da ? ' In dieser Mappe gibt es schon ein Blatt mit diesem Namen.' : '');
+            $('#blattText').textContent = `${was} «${w.titel}» ${wohin} legen?` + (da ? ' In dieser Mappe gibt es schon ein Blatt mit diesem Namen.' : '');
+            if (w.material) { knopf('In den Auftrag', () => materialAblegen(true)); knopf('Nur zur Lektion', () => materialAblegen(false), 'btn ghost klein'); }
             if (da) knopf('Vorhandenes ersetzen', () => ablegen(da.id));
-            knopf(da ? 'Als neues Blatt' : 'Hier ablegen', () => ablegen(''), da ? 'btn ghost klein' : 'btn klein');
+            if (!w.material) knopf(da ? 'Als neues Blatt' : 'Hier ablegen', () => ablegen(''), da ? 'btn ghost klein' : 'btn klein');
         }
         knopf('Verwerfen', () => { Blaetter.verwerfen(); document.title = seitentitel; box.dataset.fertig = ''; blattZeigen(); }, 'btn ghost klein');
     }
@@ -384,7 +397,7 @@ document.addEventListener('DOMContentLoaded', () => {
     Blaetter.abholen({
         offen: () => offen.length > 0,
         da: () => blattZeigen(),
-        woanders: () => blattZeigen('Deine Mappen sind schon in einem anderen Tab offen. Das Arbeitsblatt wartet dort. Diesen Tab kannst du schliessen.'),
+        woanders: () => blattZeigen('Deine Mappen sind schon in einem anderen Tab offen. Dort wartet auch, was du eben geschickt hast. Diesen Tab kannst du schliessen.'),
     });
     // Interessen und Abmachungen aus dem Gespräch gehen in die Vorschläge des roten Fadens ein
     $('#gespraechInhalt').addEventListener('click', () => { if (mappe) fadenZeigen(); });
@@ -584,7 +597,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const plan = Array.isArray(t && t.plan) ? t.plan : [];
         if (plan.length) {
             titel('ÜBEPLAN');
-            plan.forEach((p, i) => z.push(`${i + 1}. ${p.thema} – ${dauer(p.sekunden)}`));
+            plan.forEach((p, i) => {
+                z.push(`${i + 1}. ${p.thema} – ${dauer(p.sekunden)}`);
+                (Array.isArray(p.links) ? p.links : []).forEach((x) => z.push(`   ${x.titel}: ${x.link}`));
+            });
             z.push(`   Total ${dauer(plan.reduce((s, p) => s + (p.sekunden || 0), 0))}`, '');
         }
         if (t) {

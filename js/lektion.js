@@ -12,7 +12,8 @@
 //       neuDran: [ kennung ],          // davon: erst diese Lektion hat sie auf «dran» gesetzt
 //       stuecke: [ "…" ],
 //       blaetter: [ kennung ],         // Arbeitsblätter dieser Lektion (die Blätter selbst: blaetter.js)
-//       auftrag: [ { thema, ziel?, minuten, erledigt?: "ja" | "teils" | "nein" } ],
+//       material: [ kennung ],         // Einträge aus der Bibliothek (die Einträge selbst: material.js)
+//       auftrag: [ { thema, ziel?, material?, minuten, erledigt?: "ja" | "teils" | "nein" } ],
 //       notiz: "…" } ] }
 // «erledigt» steht beim Auftrag selbst: Es wird in der nächsten Lektion angetippt.
 // Der Auftrag der neusten Lektion ist zugleich der Übeplan (Teil "uebetimer").
@@ -46,7 +47,7 @@ const Lektion = (() => {
         if (!t || !Array.isArray(t.lektionen)) return [];
         t.lektionen = t.lektionen.filter((l) => l && l.datum);
         for (const l of t.lektionen) {
-            for (const k of ['ziele', 'neuDran', 'stuecke', 'blaetter', 'auftrag']) if (!Array.isArray(l[k])) l[k] = [];
+            for (const k of ['ziele', 'neuDran', 'stuecke', 'blaetter', 'material', 'auftrag']) if (!Array.isArray(l[k])) l[k] = [];
         }
         t.lektionen.sort((a, b) => a.datum.localeCompare(b.datum));
         return [...t.lektionen];   // eine Kopie der Liste, damit niemand aus Versehen Lektionen aus der Mappe nimmt
@@ -64,7 +65,7 @@ const Lektion = (() => {
             id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
             geaendert: new Date().toISOString(),
             datum: isoTag(new Date()), ausgefallen: false, geuebt: '',
-            ziele: [], neuDran: [], stuecke: [], blaetter: [], auftrag: [], notiz: '',
+            ziele: [], neuDran: [], stuecke: [], blaetter: [], material: [], auftrag: [], notiz: '',
         };
         t.lektionen.push(l);
         return l;
@@ -74,7 +75,10 @@ const Lektion = (() => {
         const l = neuste(mappe);
         if (!l) return;
         const t = Mappe.teil(mappe, 'uebetimer', () => ({ version: 1, plan: [], journal: [] }));
-        t.plan = l.auftrag.filter((a) => a.thema.trim()).map((a) => ({ thema: a.thema.trim(), sekunden: a.minuten * 60 }));
+        t.plan = l.auftrag.filter((a) => a.thema.trim()).map((a) => {
+            const links = Material.links(mappe, a.material);   // damit SuS sie im Übe-Timer direkt öffnen können
+            return { thema: a.thema.trim(), sekunden: a.minuten * 60, ...(links.length ? { links } : {}) };
+        });
     }
 
     // ---------- Text für Eleno ----------
@@ -97,6 +101,7 @@ const Lektion = (() => {
             zeile('Gemacht', zieleVon(l).map((x) => x.name).join(', '));
             zeile('Stücke', l.stuecke.join(', '));
             zeile('Arbeitsblätter', l.blaetter.map((id) => Blaetter.finden(mappe, id)).filter(Boolean).map((b) => b.titel).join(', '));
+            zeile('Aus der Bibliothek', l.material.map((id) => Material.finden(mappe, id)).filter(Boolean).map((m) => m.titel).join(', '));
             zeile('Sitzt neu', zieleVon(l).filter(neuHier).map((x) => x.name).join(', '));
             zeile('Auftrag', auftrag(l.auftrag, (a) => ` (${a.minuten} min)`));
         }
@@ -378,6 +383,32 @@ const Lektion = (() => {
             else if (/^Die Blätter in dieser/.test(blattMeldung.textContent)) blattMeldung.textContent = '';
         };
 
+        // --- Einträge aus der Bibliothek (Daten und Links: material.js). Ohne solche bleibt der Abschnitt weg. ---
+        const material = abschnitt('Aus der Bibliothek');
+        const matListe = el('ol', 'ziele'), matChips = el('div', 'lk-chips');
+        material.append(matListe, matChips);
+        const materialZeigen = () => {
+            const hier = l.material.map((id) => Material.finden(mappe, id)).filter(Boolean);
+            const rest = Material.liste(mappe).filter((m) => !hier.includes(m)).reverse().slice(0, 8);
+            material.hidden = !!l.ausgefallen || !(hier.length + rest.length);
+            matListe.textContent = '';
+            hier.forEach((m) => {
+                const li = el('li', 'gz-zeile'), links = el('div'), weg = chip('mat-weg-' + m.id, '✕', null, () => {
+                    l.material = l.material.filter((x) => x !== m.id);
+                    beruehrt(l);
+                    Material.aufraeumen(mappe);
+                    alles();
+                });
+                weg.title = 'Aus dieser Lektion nehmen';
+                weg.setAttribute('aria-label', `${m.titel} aus dieser Lektion nehmen`);
+                links.append(el('span', 'ziel-name', m.titel + (m.interpret ? ` (${m.interpret})` : '')), Material.linkListe(Material.links(mappe, m.id)));
+                li.append(links, weg);
+                matListe.append(li);
+            });
+            matChips.textContent = '';
+            rest.forEach((m) => matChips.append(chip('mat-dazu-' + m.id, '＋ ' + m.titel, null, () => { l.material.push(m.id); beruehrt(l); alles(); })));
+        };
+
         // --- Auftrag = Übeplan ---
         const auftrag = abschnitt('Auftrag bis zum nächsten Mal', 'Zwei bis vier Punkte genügen. Der Auftrag kommt auch als Übeplan in die Mappe.');
         auftrag.classList.add('auftrag');
@@ -408,8 +439,9 @@ const Lektion = (() => {
                 weg.type = 'button';
                 weg.title = 'Punkt entfernen';
                 weg.setAttribute('aria-label', `Auftrag ${i + 1} entfernen`);
-                weg.addEventListener('click', () => { l.auftrag.splice(i, 1); auftragGeaendert(); alles(); });
+                weg.addEventListener('click', () => { l.auftrag.splice(i, 1); Material.aufraeumen(mappe); auftragGeaendert(); alles(); });
                 li.append(t, m, el('span', 'einheit', 'min'), weg);
+                if (a.material && Material.finden(mappe, a.material)) li.append(el('span', 'plan-links', 'Aus der Bibliothek, ' + Material.anzahl(Material.links(mappe, a.material).length)));
                 zeilen.append(li);
             });
         };
@@ -420,9 +452,11 @@ const Lektion = (() => {
             const liste = [
                 ...l.blaetter.map((id) => Blaetter.finden(mappe, id)).filter(Boolean)
                     .map((b) => ({ thema: `Arbeitsblatt: ${b.titel}`.slice(0, 80).trim(), ...(b.ziel ? { ziel: b.ziel } : {}), minuten: 5 })),
+                ...l.material.map((id) => Material.finden(mappe, id)).filter((m) => m && !l.auftrag.some((a) => a.material === m.id))
+                    .map((m) => ({ thema: m.titel.slice(0, 80).trim(), material: m.id, minuten: 5 })),
                 ...zieleVon(l).map((z) => ({ thema: z.name, ziel: z.id, minuten: 5 })),
                 ...l.stuecke.map((s) => ({ thema: s, minuten: 5 })),
-                ...(v ? v.auftrag.filter((a) => a.thema.trim() && a.erledigt !== 'ja').map((a) => ({ thema: a.thema, ...(a.ziel ? { ziel: a.ziel } : {}), minuten: a.minuten })) : []),
+                ...(v ? v.auftrag.filter((a) => a.thema.trim() && a.erledigt !== 'ja').map((a) => ({ thema: a.thema, ...(a.ziel ? { ziel: a.ziel } : {}), ...(a.material ? { material: a.material } : {}), minuten: a.minuten })) : []),
             ].filter((a) => !da.has(a.thema.trim()) && da.add(a.thema.trim()));
             vorschlaege.textContent = '';
             liste.forEach((a) => vorschlaege.append(chip('auftrag-' + a.thema, '＋ ' + a.thema, null, () => auftragDazu(a))));
@@ -456,6 +490,7 @@ const Lektion = (() => {
             if (!confirm(`Lektion vom ${tag(l.datum)} löschen?`)) return;
             const warNeuste = istNeuste(), t = mappe.tools.unterricht;
             t.lektionen = t.lektionen.filter((x) => x !== l);
+            Material.aufraeumen(mappe);
             const letzte = neuste(mappe);
             // Der Übeplan stammt aus der gelöschten Lektion: wieder den Auftrag der vorherigen nehmen
             if (warNeuste && l.auftrag.length && letzte) { planSchreiben(mappe); melden.plan(); }
@@ -483,6 +518,7 @@ const Lektion = (() => {
             zieleZeigen();
             stueckeZeigen();
             blaetterZeigen();
+            materialZeigen();
             zeilenZeigen();
             vorschlaegeZeigen();
             textZeigen();
@@ -516,5 +552,17 @@ const Lektion = (() => {
         return l;
     }
 
-    return { zeigen, text, tag, blattDazu, offene, waehlen, heute, liste: lektionen, vorherige, zieleVon, lektionText };
+    // Ein Eintrag aus der Bibliothek kommt an: zur offenen Lektion legen, auf Wunsch gleich als Auftrag
+    function materialDazu(mappe, id, alsAuftrag) {
+        const l = offene(mappe) || neue(mappe), m = Material.finden(mappe, id);
+        waehlen(mappe, l);
+        if (!l.material.includes(id)) l.material.push(id);
+        if (alsAuftrag && !l.auftrag.some((a) => a.material === id)) l.auftrag.push({ thema: m.titel.slice(0, 80).trim(), material: id, minuten: 5 });
+        l.geaendert = new Date().toISOString();
+        // Auch ein schon erteilter Auftrag bekommt die neuen Links
+        if (neuste(mappe).auftrag.some((a) => a.material === id)) planSchreiben(mappe);
+        return l;
+    }
+
+    return { zeigen, text, tag, blattDazu, materialDazu, offene, waehlen, heute, liste: lektionen, vorherige, zieleVon, lektionText };
 })();
