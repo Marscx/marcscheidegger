@@ -16,6 +16,7 @@
 // Der Übeplan lässt sich bearbeiten und in die Mappe zurückschreiben.
 // Alles passiert nur im Browser; die Mappe wird hier absichtlich NICHT gemerkt
 // (gemeinsam genutzte Geräte, z. B. das Unterrichts-iPad).
+// In Marcs SuS-Seite eingebettet (Zentrale.an) kommt die Mappe von dort und geht dorthin zurück: zentrale.js.
 
 // Erst starten, wenn die Seite geladen ist. «Mappe» (mappe.js), «Lektion» (lektion.js) und «Gespraech» (gespraech.js)
 // sind dann bereits da und werden hier benutzt.
@@ -42,6 +43,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const eintrag = () => offen.find((e) => e.mappe === mappe);
     const inhalt = (m) => JSON.stringify([m.name, m.tools]);
     const geaendert = (e) => e.gesichert !== undefined && inhalt(e.mappe) !== e.gesichert;
+
+    // Eingebettet wird von selbst gespeichert, dann braucht es den Hinweis nicht
+    const nochSpeichern = Zentrale.an ? '' : ' Speichere die Mappe noch.';
 
     // ---------- Zeit und Datum ----------
     // Sekunden → lesbarer Text wie «1 h 05 min», «3 min 20 s» oder «45 s».
@@ -264,7 +268,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!Array.isArray(t.journal)) t.journal = [];
         t.plan = plan;
         const summe = plan.reduce((s, p) => s + p.sekunden, 0);
-        $('#planMeldung').textContent = `Übernommen: ${plan.length} ${plan.length === 1 ? 'Übung' : 'Übungen'}, ${dauer(summe)}. Jetzt die Mappe teilen oder speichern.`;
+        $('#planMeldung').textContent = `Übernommen: ${plan.length} ${plan.length === 1 ? 'Übung' : 'Übungen'}, ${dauer(summe)}.${Zentrale.an ? '' : ' Jetzt die Mappe teilen oder speichern.'}`;
         timerZeigen(t);
     });
 
@@ -304,7 +308,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Hinweis unter den Reitern, solange etwas nicht gespeichert ist
     function ungesichertZeigen() {
         const e = eintrag();
-        $('#mappeUngesichert').textContent = e && geaendert(e) ? 'Änderungen noch nicht gespeichert' : '';
+        $('#mappeUngesichert').textContent = e && !Zentrale.an && geaendert(e) ? 'Änderungen noch nicht gespeichert' : '';
     }
     ['click', 'change'].forEach((art) => $('#mappeInhalt').addEventListener(art, () => setTimeout(ungesichertZeigen)));
 
@@ -345,7 +349,7 @@ document.addEventListener('DOMContentLoaded', () => {
         angenommen: (id) => {
             const l = Lektion.blattDazu(mappe, id);
             lektionZeigen();
-            return `In der Mappe, bei der Lektion vom ${Lektion.tag(l.datum)}. Speichere die Mappe dort noch.`;
+            return `In der Mappe, bei der Lektion vom ${Lektion.tag(l.datum)}.${Zentrale.an ? '' : ' Speichere die Mappe dort noch.'}`;
         },
     });
     // Ein Blatt aus dem Baukasten oder ein Eintrag aus der Bibliothek wartet auf seine Mappe: Leiste am unteren Rand, bis es abgelegt ist.
@@ -373,13 +377,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 lektionZeigen();
                 fadenZeigen();
                 planZeigen(mappe.tools.uebetimer);
-                blattZeigen(`«${w.titel}» liegt bei der Lektion vom ${Lektion.tag(lektion.datum)}${alsAuftrag ? ', auch im Auftrag' : ''}. Speichere die Mappe noch.`);
+                blattZeigen(`«${w.titel}» liegt bei der Lektion vom ${Lektion.tag(lektion.datum)}${alsAuftrag ? ', auch im Auftrag' : ''}.${nochSpeichern}`);
                 reiterZeigen('lektion');
             };
             const ablegen = (id) => {
                 const lektion = Lektion.blattDazu(mappe, Blaetter.wartendesAblegen(mappe, id));
                 lektionZeigen();
-                blattZeigen(`«${w.titel}» liegt bei der Lektion vom ${Lektion.tag(lektion.datum)}. Speichere die Mappe noch.`);
+                blattZeigen(`«${w.titel}» liegt bei der Lektion vom ${Lektion.tag(lektion.datum)}.${nochSpeichern}`);
                 reiterZeigen('lektion');
             };
             $('#blattText').textContent = `${was} «${w.titel}» ${wohin} legen?` + (da ? ' In dieser Mappe gibt es schon ein Blatt mit diesem Namen.' : '');
@@ -406,7 +410,7 @@ document.addEventListener('DOMContentLoaded', () => {
         $('#mappeInhalt').hidden = false;
         titelZeigen();
         $('#mappeName').value = mappe.name || '';
-        $('#mappeInfo').textContent = mappe.geaendert ? `Datei vom ${tag(mappe.geaendert)}, ${uhr(mappe.geaendert)}` : 'Neue Mappe';
+        $('#mappeInfo').textContent = mappe.geaendert ? `${Zentrale.an ? 'Stand' : 'Datei'} vom ${tag(mappe.geaendert)}, ${uhr(mappe.geaendert)}` : 'Neue Mappe';
         $('#blockTimer').hidden = true;
         $('#blockWuerfel').hidden = true;
         $('#blockZiele').hidden = true;
@@ -449,9 +453,9 @@ document.addEventListener('DOMContentLoaded', () => {
         $('#mappeUebersicht').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     $('#mappeAlle').addEventListener('click', () => uebersichtZeigen());
-    $('#alleSchliessen').addEventListener('click', () => {
+    $('#alleSchliessen').addEventListener('click', async () => {
         const n = offen.filter(geaendert).length;
-        if (n && !confirm(`Alle Mappen schliessen? Bei ${n} ${n === 1 ? 'Mappe sind Änderungen' : 'Mappen sind Änderungen'} noch nicht gespeichert und gehen verloren.`)) return;
+        if (n && !await rueckfrage(`Alle Mappen schliessen? Bei ${n} ${n === 1 ? 'Mappe sind Änderungen' : 'Mappen sind Änderungen'} noch nicht gespeichert und gehen verloren.`, 'Trotzdem schliessen')) return;
         offen = [];
         $('#mappeUebersicht').hidden = true;
         $('#uebersichtInhalt').textContent = '';
@@ -521,6 +525,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!mitDateien(e)) return;
         e.preventDefault();
         ziehen(false);
+        if (Zentrale.an) return;   // dort liest die SuS-Seite Dateien ein
         const dateien = [], fehler = [];
         for (const x of [...e.dataTransfer.items].filter((y) => y.kind === 'file')) {
             const was = x.webkitGetAsEntry && x.webkitGetAsEntry(), datei = x.getAsFile();
@@ -534,25 +539,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const teilen = Mappe.kannTeilen();
     // Macht aus einem Knopf «Mappe teilen» bzw. «Mappe speichern» (in der Leiste oben und bei der Lektion).
     function weitergebenKnopf(knopf) {
-        knopf.textContent = teilen ? '↗ Mappe teilen' : '⬇ Mappe speichern';
+        knopf.textContent = teilen ? '↗ Mappe teilen' : Zentrale.an ? '⬇ Als Datei' : '⬇ Mappe speichern';
         knopf.addEventListener('click', () => {
             if (!mappe) return;
             const e = eintrag(), stand = inhalt(mappe);   // merken: Bis das Teilen fertig ist, kann eine andere Mappe offen sein
             const gespeichert = () => {
                 const alt = knopf.textContent;
-                knopf.textContent = 'Gespeichert ✓';
+                knopf.textContent = Zentrale.an ? 'Heruntergeladen ✓' : 'Gespeichert ✓';
                 setTimeout(() => { knopf.textContent = alt; }, 1800);
             };
             // Kann der Browser die Datei doch nicht teilen, wird sie heruntergeladen
             if (teilen) {
                 Mappe.teilen(mappe).then((r) => {
-                    if (r !== 'abgebrochen') { e.gesichert = stand; blattFertig(); ungesichertZeigen(); }
+                    if (r !== 'abgebrochen' && !Zentrale.an) { e.gesichert = stand; blattFertig(); ungesichertZeigen(); }
                     if (r === 'heruntergeladen') gespeichert();
                 });
                 return;
             }
             Mappe.herunterladen(mappe);
-            e.gesichert = stand;
+            if (!Zentrale.an) e.gesichert = stand;
             blattFertig();
             ungesichertZeigen();
             gespeichert();
@@ -691,9 +696,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     $('#mappeDrucken').addEventListener('click', () => window.print());
-    $('#mappeSchliessen').addEventListener('click', () => {
+    $('#mappeSchliessen').addEventListener('click', async () => {
         const e = eintrag();
-        if (geaendert(e) && !confirm('Mappe schliessen? Die Änderungen sind noch nicht gespeichert und gehen verloren.')) return;
+        if (geaendert(e) && !await rueckfrage('Mappe schliessen? Die Änderungen sind noch nicht gespeichert und gehen verloren.', 'Trotzdem schliessen')) return;
         offen = offen.filter((x) => x !== e);
         if (offen.length) { uebersichtZeigen(); return; }
         mappe = null;
@@ -701,5 +706,23 @@ document.addEventListener('DOMContentLoaded', () => {
         $('#mappeMeldung').textContent = 'Mappe geschlossen.';
         blattZeigen();
         window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // ---------- Eingebettet in Marcs SuS-Seite ----------
+    // Ein geänderter Übeplan geht sonst erst mit «übernehmen» in die Mappe. Hier passiert das beim Verlassen des Plans.
+    if (Zentrale.an) $('#mappeMehr summary').textContent = 'Name, Drucken';
+    let planOffen = false;
+    const planFertig = () => { if (planOffen) { planOffen = false; $('#planUebernehmen').click(); } };
+    if (Zentrale.an) {
+        $('#planZeilen').addEventListener('input', () => { planOffen = true; });
+        $('#planZeilen').addEventListener('click', (e) => { if (e.target.closest('.plan-weg')) { planOffen = true; planFertig(); } });
+        $('#planZeilen').addEventListener('focusout', (e) => { if (!e.relatedTarget || !$('#planZeilen').contains(e.relatedTarget)) planFertig(); });
+    }
+    Zentrale.start({
+        oeffnen: (m) => { const e = { mappe: m, datei: '' }; offen = [e]; wechseln(e); },
+        mappe: () => mappe,
+        inhalt: () => (mappe ? inhalt(mappe) : null),
+        gesichert: (stand) => { const e = eintrag(); if (e) { e.gesichert = stand; blattFertig(); } },
+        fertigmachen: () => { if (document.activeElement) document.activeElement.blur(); planFertig(); },
     });
 });

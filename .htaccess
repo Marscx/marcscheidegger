@@ -190,4 +190,9 @@ Header set X-Robots-Tag "noindex, nofollow" env=TESTSEITE
 Header set X-Content-Type-Options "nosniff"
 Header set Referrer-Policy "strict-origin-when-cross-origin"
 Header set X-Frame-Options "SAMEORIGIN"
+# Ausnahme: Die Übemappe darf auch in Marcs SuS-Seite eingebettet werden (js/zentrale.js)
+<Files "mappe.html">
+Header unset X-Frame-Options
+Header set Content-Security-Policy "frame-ancestors 'self' https://bibliothek.marcscheidegger.ch"
+</Files>
 </IfModule>

@@ -24,6 +24,7 @@ Darum gilt: **Erzeugte Dateien nie von Hand ändern.** Beim nächsten `python3 b
 | `build.py` | Alle Inhalte und der Bauplan jeder Seite | ja |
 | `src/site.tailwind.css` | **Wie** es aussieht | ja |
 | `js/site.js` | Menü, Konzerte ausblenden, Videos, Hörproben, Jukebox | ja |
+| `js/zentrale.js` | Übemappe eingebettet in Marcs SuS-Seite (Projekt Bibliothek), dazu die Rückfrage vor dem Löschen | ja |
 | `js/mappe-seite.js` | Die Seite «Übemappe»: öffnen, anzeigen, Übeplan | ja |
 | `js/lektion.js` | Lektion festhalten: Rückblick, Lernziele, Auftrag, Text für Eleno | ja |
 | `js/material.js` | Einträge aus der Bibliothek (bibliothek.marcscheidegger.ch) in der Mappe, mit ihren Links | ja |

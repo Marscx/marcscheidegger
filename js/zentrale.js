@@ -1,0 +1,92 @@
+'use strict';
+
+// =============================================================================
+// Übemappe, eingebettet in Marcs SuS-Seite (bibliothek.marcscheidegger.ch)
+// =============================================================================
+// Marc bewahrt die Mappen seiner SuS verschlüsselt in seiner SuS-Seite auf. Öffnet er dort eine, bettet
+// jene Seite mappe.html#zentrale ein und reicht die Mappe von Fenster zu Fenster herüber, nur im Browser.
+// Nach jeder Änderung geht der neue Stand gleich zurück; verschlüsselt und gespeichert wird drüben.
+// Für alle anderen ändert sich nichts: Ohne Einbettung bleibt die Mappe eine Datei.
+// Nachrichten: siehe sus-mappe.js im Projekt Bibliothek.
+
+const Zentrale = (() => {
+    const ERLAUBT = location.hostname === 'localhost' ? /^http:\/\/localhost:\d+$/ : /^https:\/\/bibliothek\.marcscheidegger\.ch$/;
+    const an = location.hash === '#zentrale' && window.parent !== window;
+    if (an) document.documentElement.classList.add('in-zentrale');
+
+    // s = { oeffnen(mappe), inhalt(): Text zum Vergleichen oder null, mappe(), gesichert(inhalt), fertigmachen(): letzte Eingaben übernehmen }
+    function start(s) {
+        if (!an) return;
+        let ziel = '';                 // Adresse der SuS-Seite, sobald sie sich gemeldet hat
+        let nr = 0, gesendet = null, gesehen = null, seit = 0, aktiv = 0;
+        const texte = new Map();       // Nummer der Sendung → Inhalt, bis er gespeichert ist
+        const senden = (x) => window.parent.postMessage(x, ziel);
+        const stand = (art) => {
+            const t = s.inhalt();
+            if (t === null || t === gesendet) return false;
+            const m = s.mappe();
+            m.geaendert = new Date().toISOString();
+            gesendet = t;
+            texte.set(++nr, t);
+            senden({ art, nr, mappe: JSON.parse(JSON.stringify(m)) });
+            return true;
+        };
+        window.addEventListener('message', (e) => {
+            const x = e.data;
+            if (e.source !== window.parent || !ERLAUBT.test(e.origin) || !x || typeof x !== 'object') return;
+            if (x.art === 'zentrale-mappe' && !ziel) {
+                ziel = e.origin;
+                clearInterval(ruf);
+                s.oeffnen(x.mappe);
+                gesendet = gesehen = s.inhalt();
+                // Gesendet wird, sobald sich eine Sekunde lang nichts mehr ändert
+                setInterval(() => {
+                    const t = s.inhalt();
+                    if (t !== gesehen) { gesehen = t; seit = Date.now(); } else if (Date.now() - seit >= 900) stand('zentrale-stand');
+                }, 500);
+            }
+            if (x.art === 'zentrale-gesichert' && texte.has(x.nr)) {
+                s.gesichert(texte.get(x.nr));
+                [...texte.keys()].filter((n) => n <= x.nr).forEach((n) => texte.delete(n));
+            }
+            if (x.art === 'zentrale-abgeben' && ziel) {
+                s.fertigmachen();
+                setTimeout(() => { if (!stand('zentrale-abgegeben')) senden({ art: 'zentrale-abgegeben' }); });
+            }
+        });
+        // Solange hier gearbeitet wird, schliesst die SuS-Seite nicht von selbst zu
+        ['pointerdown', 'keydown'].forEach((a) => window.addEventListener(a, () => {
+            if (!ziel || Date.now() - aktiv < 5000) return;
+            aktiv = Date.now();
+            senden({ art: 'zentrale-aktiv' });
+        }, true));
+        // Dieser Ruf enthält nichts Privates; er darf an jede Adresse gehen
+        const rufen = () => window.parent.postMessage({ art: 'zentrale-bereit' }, '*');
+        const ruf = setInterval(rufen, 400);
+        rufen();
+    }
+    return { an, start };
+})();
+
+// Rückfrage als eigenes Fenster → Promise (true = ja). confirm() ist in eingebetteten Seiten gesperrt.
+function rueckfrage(text, ja = 'Löschen') {
+    return new Promise((fertig) => {
+        const d = document.createElement('dialog'), p = document.createElement('p'), k = document.createElement('div');
+        let antwort = false;
+        d.className = 'rueckfrage';
+        p.textContent = text;
+        k.className = 'btns';
+        [['Abbrechen', 'btn ghost klein', false], [ja, 'btn klein', true]].forEach(([name, cls, wert]) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = cls;
+            b.textContent = name;
+            b.addEventListener('click', () => { antwort = wert; d.close(); });
+            k.append(b);
+        });
+        d.append(p, k);
+        d.addEventListener('close', () => { d.remove(); fertig(antwort); });
+        document.body.append(d);
+        d.showModal();
+    });
+}

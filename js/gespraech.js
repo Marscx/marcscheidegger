@@ -803,8 +803,8 @@ const Gespraech = (() => {
 
         const loeschen = el('button', 'btn ghost loeschen', 'Dieses Gespräch löschen');
         loeschen.type = 'button';
-        loeschen.addEventListener('click', () => {
-            if (!confirm(`Gespräch vom ${tag(g.datum)} aus der Mappe löschen?`)) return;
+        loeschen.addEventListener('click', async () => {
+            if (!await rueckfrage(`Gespräch vom ${tag(g.datum)} aus der Mappe löschen?`)) return;
             liste.splice(aktuell, 1);
             aktuell = Math.max(0, aktuell - 1);
             zeigen(mappe, box, zieleGeaendert);

@@ -373,8 +373,8 @@ const Lektion = (() => {
             weitereListe.textContent = '';
             rest.forEach((b) => weitereListe.append(blattZeile(b,
                 chip('blatt-dazu-' + b.id, '＋ Zu dieser Lektion', null, () => { l.blaetter.push(b.id); beruehrt(l); alles(); }),
-                chip('blatt-loeschen-' + b.id, 'Löschen', null, () => {
-                    if (!confirm(`«${b.titel}» ganz aus der Mappe löschen, samt Handschrift? Es verschwindet auch aus früheren Lektionen.`)) return;
+                chip('blatt-loeschen-' + b.id, 'Löschen', null, async () => {
+                    if (!await rueckfrage(`«${b.titel}» ganz aus der Mappe löschen, samt Handschrift? Es verschwindet auch aus früheren Lektionen.`)) return;
                     Blaetter.loeschen(mappe, b.id);
                     alles();
                 }))));
@@ -486,8 +486,8 @@ const Lektion = (() => {
         melden.weitergeben(speichern);
         const loeschen = el('button', 'btn ghost loeschen', 'Diese Lektion löschen');
         loeschen.type = 'button';
-        loeschen.addEventListener('click', () => {
-            if (!confirm(`Lektion vom ${tag(l.datum)} löschen?`)) return;
+        loeschen.addEventListener('click', async () => {
+            if (!await rueckfrage(`Lektion vom ${tag(l.datum)} löschen?`)) return;
             const warNeuste = istNeuste(), t = mappe.tools.unterricht;
             t.lektionen = t.lektionen.filter((x) => x !== l);
             Material.aufraeumen(mappe);
