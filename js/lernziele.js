@@ -2,7 +2,7 @@
 // Lernziele: Marcs Stoffplan Gitarre als Liste mit festen Kennungen (Anzeige: landkarte.html und marcscheidegger.ch/mappe.html)
 // =============================================================================
 // EINE Liste für alles, was mit Lernzielen arbeitet: Lernlandkarte, Lerndashboard, später Schülergespräch, Journal und Moodle.
-// Das Original liegt im Projekt CAGEDSystem; die Website hat eine gleiche Kopie (js/lernziele.js). Nach Änderungen dorthin kopieren.
+// Das Original liegt im Projekt CAGEDSystem; gleiche Kopien haben die Website (js/lernziele.js) und die Bibliothek (oeffentlich/lernziele.js). Nach Änderungen dorthin kopieren.
 //
 // Ein Ziel: [Kennung, Stufe, Bereich, kurzer Name, "Ich kann …", Arbeitsblatt (freiwillig)]
 //   Kennung       NIE umbenennen und nie für etwas anderes verwenden: Mappen, Gespräche und Links merken sich nur sie.
