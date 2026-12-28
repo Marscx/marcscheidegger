@@ -385,12 +385,31 @@ const Lektion = (() => {
 
         // --- Einträge aus der Bibliothek (Daten und Links: material.js). Ohne solche bleibt der Abschnitt weg. ---
         const material = abschnitt('Aus der Bibliothek');
-        const matListe = el('ol', 'ziele'), matChips = el('div', 'lk-chips');
-        material.append(matListe, matChips);
+        const matListe = el('ol', 'ziele'), matChips = el('div', 'lk-chips'), matSuche = el('input', 'lk-suche'), matTreffer = el('div', 'lk-chips');
+        matSuche.type = 'search';
+        matSuche.placeholder = 'In dieser Mappe suchen, z. B. ein Stück';
+        matSuche.setAttribute('aria-label', 'Stücke und Inhalte dieser Mappe suchen');
+        matSuche.addEventListener('input', () => matSucheZeigen());
+        material.append(matListe, matChips, matSuche, matTreffer);
+        const matDazu = (m) => chip('mat-dazu-' + m.id, '＋ ' + m.titel, null, () => { l.material.push(m.id); matSuche.value = ''; beruehrt(l); alles(); });
+        const matSucheZeigen = () => {
+            matTreffer.textContent = '';
+            const wort = matSuche.value.trim();
+            if (wort.length < 2) return;
+            const treffer = Material.liste(mappe).filter((m) => !l.material.includes(m.id) && Material.passt(m, wort));
+            treffer.slice(0, 10).forEach((m) => matTreffer.append(matDazu(m)));
+            if (!treffer.length) matTreffer.append(el('p', 'mappe-hinweis', 'Nichts gefunden.'));
+            else if (treffer.length > 10) matTreffer.append(el('p', 'mappe-hinweis', `und ${treffer.length - 10} weitere: Suche genauer eingeben`));
+        };
         const materialZeigen = () => {
             const hier = l.material.map((id) => Material.finden(mappe, id)).filter(Boolean);
-            const rest = Material.liste(mappe).filter((m) => !hier.includes(m)).reverse().slice(0, 8);
-            material.hidden = !!l.ausgefallen || !(hier.length + rest.length);
+            // Zum Antippen nur, was in Lektionen vorkam, das Neuste zuerst. Alles andere findet die Suche.
+            const andere = Material.liste(mappe).filter((m) => !hier.includes(m));
+            const zuletzt = [...new Set(lektionen(mappe).reverse().flatMap((x) => [...x.material, ...x.auftrag.map((a) => a.material)]))];
+            const rest = zuletzt.map((id) => andere.find((m) => m.id === id)).filter(Boolean).slice(0, 8);
+            material.hidden = !!l.ausgefallen || !(hier.length + andere.length);
+            matSuche.hidden = andere.length <= rest.length;
+            matSucheZeigen();
             matListe.textContent = '';
             hier.forEach((m) => {
                 const li = el('li', 'gz-zeile'), links = el('div'), weg = chip('mat-weg-' + m.id, '✕', null, () => {
@@ -406,7 +425,7 @@ const Lektion = (() => {
                 matListe.append(li);
             });
             matChips.textContent = '';
-            rest.forEach((m) => matChips.append(chip('mat-dazu-' + m.id, '＋ ' + m.titel, null, () => { l.material.push(m.id); beruehrt(l); alles(); })));
+            rest.forEach((m) => matChips.append(matDazu(m)));
         };
 
         // --- Auftrag = Übeplan ---

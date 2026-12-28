@@ -50,7 +50,7 @@ OUT = os.path.dirname(os.path.abspath(__file__))
 # Cache-Version: Browser merken sich CSS/JS lange. Wird diese Zahl erhöht, hängt an
 # den Links ein neues "?v=…" und alle Besucher laden die geänderte Datei neu.
 # → Nach jeder Änderung an site.css oder site.js um 1 erhöhen.
-V = 45
+V = 46
 
 # Hauptnavigation oben: (Datei, Beschriftung) – Reihenfolge = Reihenfolge im Menü
 NAV = [("index.html", "Home"), ("projekte.html", "Projekte"), ("chronologie.html", "Chronologie"),
@@ -1227,6 +1227,11 @@ mappe_seite = """        <!-- ===== SEITENKOPF ===== -->
                     </div>
                     <p class="mappe-meldung" id="planMeldung" role="status"></p>
                     </section>
+                    <details class="mappe-block" id="blockMaterial" hidden>
+                        <summary><h3>Stücke und Inhalte</h3></summary>
+                    <p class="mappe-hinweis">Alles aus der Bibliothek, was in dieser Mappe vorkommt, das Neuste zuerst.</p>
+                    <div class="mat-alle gespraech"></div>
+                    </details>
                     <section class="mappe-block" id="blockTimer" hidden>
                         <h3>Journal aus dem Übe-Timer</h3>
                     <div class="mappe-zahlen" id="timerZahlen"></div>

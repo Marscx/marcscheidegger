@@ -334,7 +334,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function lektionZeigen() {
         Lektion.zeigen(mappe, $('#lektionInhalt'), {
             ziele: () => { zieleZeigen(mappe.tools.lernziele); gespraechZeigen(); },
-            geaendert: () => { fadenZeigen(); blattZeigen(); },
+            geaendert: () => { fadenZeigen(); blattZeigen(); Material.zeigen(mappe, $('#blockMaterial')); },
             plan: () => planZeigen(mappe.tools.uebetimer),
             weitergeben: weitergebenKnopf,
         });
@@ -422,6 +422,7 @@ document.addEventListener('DOMContentLoaded', () => {
         lektionZeigen();
         gespraechZeigen();
         planZeigen(mappe.tools.uebetimer);
+        Material.zeigen(mappe, $('#blockMaterial'));
         $('#mappeUebersicht').hidden = true;
         $('#mappeAlle').hidden = offen.length < 2;
         $('#mappeAlle').textContent = `← Alle Mappen (${offen.length})`;
