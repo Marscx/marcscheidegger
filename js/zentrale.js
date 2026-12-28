@@ -49,7 +49,7 @@ const Zentrale = (() => {
                 s.gesichert(texte.get(x.nr));
                 [...texte.keys()].filter((n) => n <= x.nr).forEach((n) => texte.delete(n));
             }
-            if (x.art === 'zentrale-dazu' && ziel) {   // «Aus der Bibliothek holen» in der SuS-Seite
+            if (x.art === 'zentrale-dazu' && ziel) {   // «Stück suchen» in der SuS-Seite
                 const a = { art: 'zentrale-dazu-da', nr: x.nr };
                 try { a.text = s.dazu(x.material, x.wohin); } catch (f) { a.fehler = f.message; }
                 senden(a);
