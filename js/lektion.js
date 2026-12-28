@@ -401,11 +401,13 @@ const Lektion = (() => {
             if (!treffer.length) matTreffer.append(el('p', 'mappe-hinweis', 'Nichts gefunden.'));
             else if (treffer.length > 10) matTreffer.append(el('p', 'mappe-hinweis', `und ${treffer.length - 10} weitere: Suche genauer eingeben`));
         };
+        const vorZweiWochen = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
         const materialZeigen = () => {
             const hier = l.material.map((id) => Material.finden(mappe, id)).filter(Boolean);
-            // Zum Antippen nur, was in Lektionen vorkam, das Neuste zuerst. Alles andere findet die Suche.
+            // Zum Antippen nur, was in den letzten zwei Wochen dazukam oder in Lektionen war, das Neuste zuerst. Alles andere findet die Suche.
             const andere = Material.liste(mappe).filter((m) => !hier.includes(m));
-            const zuletzt = [...new Set(lektionen(mappe).reverse().flatMap((x) => [...x.material, ...x.auftrag.map((a) => a.material)]))];
+            const frisch = Material.repertoire(mappe).filter((r) => typeof r.seit === 'string' && r.seit > vorZweiWochen).map((r) => r.id).reverse();
+            const zuletzt = [...new Set([...frisch, ...lektionen(mappe).reverse().flatMap((x) => [...x.material, ...x.auftrag.map((a) => a.material)])])];
             const rest = zuletzt.map((id) => andere.find((m) => m.id === id)).filter(Boolean).slice(0, 8);
             material.hidden = !!l.ausgefallen || !(hier.length + andere.length);
             matSuche.hidden = andere.length <= rest.length;

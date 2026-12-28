@@ -14,7 +14,7 @@ const Zentrale = (() => {
     const an = location.hash === '#zentrale' && window.parent !== window;
     if (an) document.documentElement.classList.add('in-zentrale');
 
-    // s = { oeffnen(mappe), inhalt(): Text zum Vergleichen oder null, mappe(), gesichert(inhalt), fertigmachen(): letzte Eingaben übernehmen }
+    // s = { dazu(material, wohin): Eintrag aus der Bibliothek ablegen → Text, oeffnen(mappe), inhalt(): Text zum Vergleichen oder null, mappe(), gesichert(inhalt), fertigmachen(): letzte Eingaben übernehmen }
     function start(s) {
         if (!an) return;
         let ziel = '';                 // Adresse der SuS-Seite, sobald sie sich gemeldet hat
@@ -48,6 +48,11 @@ const Zentrale = (() => {
             if (x.art === 'zentrale-gesichert' && texte.has(x.nr)) {
                 s.gesichert(texte.get(x.nr));
                 [...texte.keys()].filter((n) => n <= x.nr).forEach((n) => texte.delete(n));
+            }
+            if (x.art === 'zentrale-dazu' && ziel) {   // «Aus der Bibliothek holen» in der SuS-Seite
+                const a = { art: 'zentrale-dazu-da', nr: x.nr };
+                try { a.text = s.dazu(x.material, x.wohin); } catch (f) { a.fehler = f.message; }
+                senden(a);
             }
             if (x.art === 'zentrale-abgeben' && ziel) {
                 s.fertigmachen();

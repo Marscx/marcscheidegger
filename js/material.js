@@ -6,7 +6,7 @@
 // Die Bibliothek (bibliothek.marcscheidegger.ch) ist Marcs Sammlung von Inhalten. Ihr Knopf «In die Übemappe» schickt
 // einen Eintrag oder eine Sammlung hierher. In der Mappe steht er im Teil "unterricht":
 //   material:   [ { id, geaendert, titel, interpret?, links: [ { id?, titel, link } ], ganz? } ]
-//   repertoire: [ { id, seit } ]   // Stücke und Inhalte von früher (aus Marcs altem Journal), id wie bei material
+//   repertoire: [ { id, seit } ]   // Stücke und Inhalte ohne Lektion: aus Marcs altem Journal oder direkt aus der Bibliothek, id wie bei material
 // id = die bleibende Kennung des Eintrags in der Bibliothek. Kommt derselbe Eintrag nochmals, ersetzt er den alten.
 // Lektionen, Aufträge und das Repertoire merken sich nur die Kennung (l.material, a.material).
 // Marcs SuS-Seite bringt Titel und Links beim Öffnen auf den Stand der Bibliothek (sus-inhalt.js dort). Dafür sind die
@@ -43,6 +43,10 @@ const Material = (() => {
         const t = Mappe.teil(mappe, 'unterricht', () => ({ version: 1, lektionen: [] }));
         const m = { ...neu, geaendert: new Date().toISOString() };
         t.material = [...liste(mappe).filter((x) => x.id !== neu.id), m];
+    }
+    // Ein Stück ohne Lektion in der Mappe behalten: Es steht unter «Stücke und Inhalte»
+    function merken(mappe, id, seit) {
+        mappe.tools.unterricht.repertoire = [...repertoire(mappe).filter((r) => r.id !== id), { id, seit }];
     }
     // Was keine Lektion, kein Auftrag und das Repertoire nicht mehr braucht, aus der Mappe nehmen
     function aufraeumen(mappe) {
@@ -135,5 +139,5 @@ const Material = (() => {
         listen();
     }
 
-    return { HERKUNFT, zeigen, passt, liste, finden, links, lesen, ablegen, aufraeumen, linkListe, anzahl };
+    return { HERKUNFT, zeigen, passt, liste, finden, links, lesen, ablegen, merken, repertoire, aufraeumen, linkListe, anzahl };
 })();

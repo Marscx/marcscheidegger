@@ -721,6 +721,24 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     Zentrale.start({
         oeffnen: (m) => { const e = { mappe: m, datei: '' }; offen = [e]; wechseln(e); },
+        dazu: (daten, wohin) => {
+            if (!mappe) throw new Error('Es ist keine Mappe offen.');
+            const neu = Material.lesen(daten), da = Material.liste(mappe).find((m) => m.id.toLowerCase() === neu.id.toLowerCase());
+            if (da) neu.id = da.id;
+            Material.ablegen(mappe, neu);
+            let text = `«${neu.titel}» liegt im Reiter «Üben» unter «Stücke und Inhalte».`;
+            if (wohin === 'mappe') Material.merken(mappe, neu.id, new Date().toLocaleDateString('sv-SE'));
+            else {
+                const l = Lektion.materialDazu(mappe, neu.id, wohin === 'auftrag');
+                text = `«${neu.titel}» liegt bei der Lektion vom ${Lektion.tag(l.datum)}${wohin === 'auftrag' ? ', auch im Auftrag' : ''}.`;
+                planZeigen(mappe.tools.uebetimer);
+                reiterZeigen('lektion', false);
+            }
+            lektionZeigen();
+            fadenZeigen();
+            Material.zeigen(mappe, $('#blockMaterial'));
+            return text;
+        },
         mappe: () => mappe,
         inhalt: () => (mappe ? inhalt(mappe) : null),
         gesichert: (stand) => { const e = eintrag(); if (e) { e.gesichert = stand; blattFertig(); } },
