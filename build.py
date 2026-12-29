@@ -722,7 +722,8 @@ def band_card(slug, name, img, text):
                         </div>
                     </a>"""
 
-# Der Weg durch die Seite: Lehrplan → Arbeitsblatt → Üben → Festhalten. Vier Karten auf Home und Lernen.
+# Der Weg durch die Seite: Lehrplan → Arbeitsblatt → Üben. Drei Karten auf Home und Lernen.
+# Die Übemappe steht bewusst nicht hier: Sie ist ein Angebot für andere Lehrpersonen, siehe unten auf Lernen und in der Anleitung.
 # (Thema, Name, Text, [(Linktext, Link), …]); hat eine Karte nur einen Link, ist die ganze Karte anklickbar.
 LEHRPLAN = "https://caged.marcscheidegger.ch/landkarte.html"
 BAUKASTEN = "https://caged.marcscheidegger.ch/baukasten.html"
@@ -737,9 +738,6 @@ WEG = [
     ("Üben", "Übe-Timer",
      "Der Übe-Timer führt durch dein Übeprogramm und hält fest, was du geübt hast.",
      [("Übe-Timer öffnen", TIMER)]),
-    ("Festhalten", "Übemappe",
-     "Lektionen, Lernstand, Arbeitsblätter und Übeplan in einer einzigen Datei. Sie gehört dir, nichts liegt auf einem Server.",
-     [("Übemappe öffnen", "mappe.html")]),
 ]
 
 def karte(nr, thema, name, url, text, mehr, h="h3"):
@@ -922,7 +920,7 @@ home = f"""        <!-- ===== SEITENKOPF: grosses Bühnenfoto, Name, Kurzbeschre
                     <h2>Lehrplan und Übe-Tools</h2>
                     <p>Kostenlose Werkzeuge im Browser: Lernziel wählen, Arbeitsblatt zusammenstellen, üben und festhalten, was schon sitzt.</p>
                 </div>
-                <div class="grid vier">
+                <div class="grid">
 {WEG_KARTEN}
                 </div>
                 <div class="btns"><a class="btn ghost" href="lernen.html">Alles zum Lernen</a> <a class="btn ghost" href="anleitung.html">So funktioniert es</a></div>
@@ -960,14 +958,14 @@ lernen = f"""        <!-- ===== SEITENKOPF: Text links, Porträt rechts ===== --
             </div>
         </section>
 
-        <!-- ===== DER WEG: dieselben vier Karten wie auf der Startseite (Liste WEG) ===== -->
+        <!-- ===== DER WEG: dieselben drei Karten wie auf der Startseite (Liste WEG) ===== -->
         <section class="section" id="tools">
             <div class="wrap">
                 <div class="section-head">
                     <h2>Vom Lernziel zum Üben</h2>
                     <p>Alles läuft im Browser, auf Computer, Tablet und Handy, ohne Anmeldung. Du kannst überall einsteigen.</p>
                 </div>
-                <div class="grid vier">
+                <div class="grid">
 {WEG_KARTEN}
                 </div>
             </div>
@@ -986,6 +984,17 @@ lernen = f"""        <!-- ===== SEITENKOPF: Text links, Porträt rechts ===== --
             </div>
         </section>
 
+        <!-- ===== ÜBEMAPPE: Angebot für andere Lehrpersonen, zugeklappt ===== -->
+        <section class="section" id="uebemappe">
+            <div class="wrap">
+                <details class="mappe-block">
+                    <summary><h3>Übemappe für andere Lehrpersonen</h3></summary>
+                    <p class="mappe-hinweis">Lektionen, Lernstand, Arbeitsblätter und Übeplan in einer einzigen Datei pro Person. Sie gehört dir, nichts liegt auf einem Server. Wie es geht, steht in der <a href="anleitung.html">Anleitung</a>.</p>
+                    <p><a class="btn ghost klein" href="mappe.html">Übemappe öffnen</a></p>
+                </details>
+            </div>
+        </section>
+
         <!-- ===== TOOL-HISTORY: frühere Werkzeuge (Liste TOOL_HISTORY), zugeklappt ===== -->
         <section class="section" id="tool-history">
             <div class="wrap">
@@ -999,7 +1008,7 @@ lernen = f"""        <!-- ===== SEITENKOPF: Text links, Porträt rechts ===== --
             </div>
         </section>
 """
-page("lernen.html", "Lernen", "Gitarre lernen mit Marc Scheidegger: Lehrplan mit 155 Lernzielen, Arbeitsblatt-Baukasten, Übe-Timer und Übemappe – kostenlos im Browser.", lernen)
+page("lernen.html", "Lernen", "Gitarre lernen mit Marc Scheidegger: Lehrplan mit 155 Lernzielen, Arbeitsblatt-Baukasten und Übe-Timer – kostenlos im Browser.", lernen)
 
 # ---------------------------------------------------------------- Seite: Anleitung («So funktioniert es»)
 # Unterrichtskonzept, eine Lektion in fünf Schritten, Weg für Lernende, Umgang mit den Dateien.
@@ -1358,6 +1367,7 @@ datenschutz = """        <!-- ===== DATENSCHUTZERKLÄRUNG ===== -->
                 <h2>Übe-Tools</h2>
                 <p>Die Übe-Tools auf zufall.marcscheidegger.ch (früherer Würfel), uebetimer.marcscheidegger.ch (Übe-Timer) und caged.marcscheidegger.ch (Lernlandkarte, Baukasten, Lernwürfel, Instrumentengrafiken) laufen vollständig in deinem Browser. Der Übe-Timer speichert dein Übeprogramm und deine Einstellungen, der Lernwürfel seinen Inhalt, der frühere Würfel deinen Lernstand bei den Akkorden (gewusst / nicht gewusst) und deine Anzeige-Einstellungen bei den CAGED-Formen, die Lernlandkarte deine geöffnete Übemappe, bis du sie schliesst. Diese Daten liegen nur im Speicher deines Browsers auf deinem Gerät (localStorage) und werden weder an mich noch an Dritte übertragen. Es werden dafür keine Cookies verwendet.</p>
                 <p>Ausnahme ist «Live teilen» im Baukasten: Nur wenn die Lehrperson es einschaltet, gehen das gezeigte Arbeitsblatt samt Handschrift, Zeiger und eingefügten Bildern über diesen Server an die Geräte, die den Code eingeben. Die Daten werden mit dem Beenden gelöscht, sonst sind sie drei Stunden nach der letzten Änderung nicht mehr abrufbar und werden beim nächsten Live-Teilen gelöscht. Die zuschauenden Geräte erhalten dafür eine zufällige Kennung, damit ihre Anzahl angezeigt werden kann.</p>
+                <p>Arbeitsblätter, die ich per Link weitergebe, liegen auf dem Server dieser Website. Wer so einen Link öffnet, lädt das Blatt von bibliothek.marcscheidegger.ch. Was du selber darauf schreibst, bleibt in deinem Browser.</p>
                 <p>Löschen kannst du diese Daten jederzeit in den Tools selbst (z.&nbsp;B. „Lernstand löschen“) oder in den Einstellungen deines Browsers (Websitedaten löschen). Griffbilder, PNG- und PDF-Dateien werden ebenfalls direkt in deinem Browser erstellt.</p>
                 <h2>Videos</h2>
                 <p>Videos und Hörproben von YouTube, SRF und Apple Music sind so eingebunden, dass beim Besuch der Seite keine Daten an diese Anbieter gehen. Erst wenn du auf ein Video oder eine Hörprobe klickst, wird der Player des Anbieters geladen (YouTube im erweiterten Datenschutzmodus, youtube-nocookie.com). Dabei erhält der Anbieter deine IP-Adresse und es gelten seine Datenschutzbestimmungen.</p>
