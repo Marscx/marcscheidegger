@@ -357,7 +357,7 @@ const Gespraech = (() => {
     const KURZ = { 1: 'Akkorde', 2: 'Skalen und Lagen', 3: 'Improvisation', 4: 'Linke Hand', 5: 'Rechte Hand', 6: 'Rhythmus', 7: 'Gehör und Lesen', 8: 'Sound und Band', 9: 'Gestalten und Üben' };
     const bereichSterne = (g, nr) => (g.bereiche || {})[nr] || {};
     const BEREICH_ACHSEN = LERNZIELE.BEREICHE.map((b) => ({ name: KURZ[b.nr], wert: (g, reihe) => bereichSterne(g, b.nr)[reihe] || 0 }));
-    const LANDKARTE = 'https://caged.marcscheidegger.ch/landkarte.html';
+    const LANDKARTE = Zentrale.LANDKARTE;
 
     // Der Lernstand gehört zum Tag des Gesprächs. Frisch ist das letzte Gespräch bis zwei Wochen nach
     // seinem Datum: Dann gilt der heutige Stand und man darf ihn ändern. Ältere zeigen den Stand von damals.

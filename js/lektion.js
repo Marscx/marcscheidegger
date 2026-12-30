@@ -24,7 +24,7 @@
 const Lektion = (() => {
     const GEUEBT = [['ja', 'ja'], ['etwas', 'etwas'], ['nein', 'nein'], ['unbekannt', 'weiss nicht']];
     const ERLEDIGT = [['ja', 'gemacht'], ['teils', 'teilweise'], ['nein', 'nicht']];
-    const LANDKARTE = 'https://caged.marcscheidegger.ch/landkarte.html';
+    const LANDKARTE = Zentrale.LANDKARTE;
 
     // ---------- Kleine Helfer ----------
     const el = (tag, cls, text) => {
@@ -331,7 +331,7 @@ const Lektion = (() => {
         };
 
         // --- Arbeitsblätter aus dem Baukasten (Übergabe und Daten: blaetter.js) ---
-        const blaetter = abschnitt('Arbeitsblätter', 'Der Baukasten öffnet sich in einem neuen Tab. Mit «In die Mappe» kommt das Blatt hierher zurück, samt Handschrift. Danach kannst du es unten in den Auftrag nehmen.');
+        const blaetter = abschnitt('Arbeitsblätter', Zentrale.an ? 'Öffnen und neu beginnen kannst du Blätter auf der Seite der Person, unter «Lektionen».' : 'Der Baukasten öffnet sich in einem neuen Tab. Mit «In die Mappe» kommt das Blatt hierher zurück, samt Handschrift. Danach kannst du es unten in den Auftrag nehmen.');
         const blattListe = el('ol', 'ziele'), blattChips = el('div', 'lk-chips'), blattMeldung = el('p', 'mappe-meldung');
         const weitere = el('details', 'mappe-unter'), weitereTitel = el('summary'), weitereListe = el('ol', 'ziele');
         const blattDatei = el('input');
@@ -345,7 +345,7 @@ const Lektion = (() => {
             Blaetter.ausDatei(mappe, d).then((id) => { l.blaetter.push(id); beruehrt(l); blattMeldung.textContent = ''; alles(); })
                 .catch((e) => { blattMeldung.textContent = e.message; });
         });
-        blattChips.append(chip('blatt-neu', '＋ Leeres Blatt', null, () => Blaetter.neu(mappe)), chip('blatt-datei', '＋ Gesicherte Blattdatei', null, () => blattDatei.click()), blattDatei);
+        if (!Zentrale.an) blattChips.append(chip('blatt-neu', '＋ Leeres Blatt', null, () => Blaetter.neu(mappe)), chip('blatt-datei', '＋ Gesicherte Blattdatei', null, () => blattDatei.click()), blattDatei);
         blattMeldung.setAttribute('role', 'status');
         weitere.append(weitereTitel, weitereListe);
         blaetter.append(blattListe, blattChips, blattMeldung, weitere);
@@ -354,7 +354,7 @@ const Lektion = (() => {
             links.append(el('span', 'ziel-name', b.titel), el('span', 'ziel-werte', `Stand ${tag(isoTag(new Date(b.geaendert)))}${b.zentral ? '' : ` · ${Blaetter.groesse(b.inhalt.length)}`}`));
             const auf = chip('blatt-auf-' + b.id, 'Öffnen', null, () => Blaetter.oeffnen(mappe, b));
             auf.setAttribute('aria-label', 'Öffnen: ' + b.titel);
-            rechts.append(...(b.zentral ? [] : [auf]), ...knoepfe);
+            rechts.append(...(b.zentral || Zentrale.an ? [] : [auf]), ...knoepfe);
             li.append(links, rechts);
             return li;
         };

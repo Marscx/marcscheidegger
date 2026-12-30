@@ -13,6 +13,8 @@ const Zentrale = (() => {
     const ERLAUBT = location.hostname === 'localhost' ? /^http:\/\/localhost:\d+$/ : /^https:\/\/bibliothek\.marcscheidegger\.ch$/;
     const an = location.hash === '#zentrale' && window.parent !== window;
     if (an) document.documentElement.classList.add('in-zentrale');
+    // Auf Marcs SuS-Seite führt nichts zu den öffentlichen Werkzeugen hinaus
+    const LANDKARTE = an ? 'https://bibliothek.marcscheidegger.ch/baukasten/landkarte.html' : 'https://caged.marcscheidegger.ch/landkarte.html';
 
     // Auf Marcs SuS-Seite heisst die Mappe «Journal». Feste Texte der Seite gehen darum durch wort(). Als Vorlage geschrieben
     // (wort`… ${titel} …`) bleiben eingesetzte Titel und Namen, wie sie sind.
@@ -25,6 +27,7 @@ const Zentrale = (() => {
         const seite = document.querySelector('#mappeInhalt'), gang = document.createTreeWalker(seite, NodeFilter.SHOW_TEXT);
         while (gang.nextNode()) gang.currentNode.data = um(gang.currentNode.data);
         seite.querySelectorAll('[aria-label]').forEach((x) => x.setAttribute('aria-label', um(x.getAttribute('aria-label'))));
+        seite.querySelectorAll('a[href$="/landkarte.html"]').forEach((a) => { a.href = LANDKARTE; });
         document.title = um(document.title);
     }
 
@@ -84,7 +87,7 @@ const Zentrale = (() => {
         const ruf = setInterval(rufen, 400);
         rufen();
     }
-    return { an, start, wort };
+    return { an, start, wort, LANDKARTE };
 })();
 
 // Rückfrage als eigenes Fenster → Promise (true = ja). confirm() ist in eingebetteten Seiten gesperrt.

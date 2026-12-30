@@ -17,7 +17,7 @@
 const Faden = (() => {
     const SPALTEN = 10;       // so viele Lektionen zeigt die Tabelle
     const LIEGT_NACH = 3;     // so viele Lektionen ohne ein Ziel, bis es als liegen geblieben gilt
-    const LANDKARTE = 'https://caged.marcscheidegger.ch/landkarte.html';
+    const LANDKARTE = Zentrale.LANDKARTE;
 
     // ---------- Kleine Helfer ----------
     const el = (tag, cls, text) => {

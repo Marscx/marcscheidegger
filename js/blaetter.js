@@ -168,6 +168,7 @@ const Blaetter = (() => {
 
     // Knopf zu einem Lernziel: das vorhandene Blatt öffnen oder ein neues aus der Vorlage; null = kein Blatt
     function zielKnopf(mappe, z) {
+        if (Zentrale.an) return null;   // auf Marcs SuS-Seite: «Blatt dazu» beim Lernziel
         const da = zumZiel(mappe, z.id);
         if (!da && !vorlage(z)) return null;
         const b = document.createElement('button');
