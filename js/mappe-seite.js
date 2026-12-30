@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const box = $('#timerSessions');
         box.textContent = '';
         if (!journal.length) {
-            box.append(el('p', 'mappe-hinweis', 'Noch keine Übesessions in dieser Mappe.'));
+            box.append(el('p', 'mappe-hinweis', Zentrale.wort('Noch keine Übesessions in dieser Mappe.')));
             return;
         }
         for (const e of journal.slice().reverse()) {
@@ -275,7 +275,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ---------- Mappe öffnen, anzeigen, weitergeben ----------
     // Überschrift mit Namen, falls einer eingetragen ist.
     function titelZeigen() {
-        $('#mappeTitel').textContent = mappe.name ? `Übemappe von ${mappe.name}` : 'Übemappe';
+        $('#mappeTitel').textContent = mappe.name ? Zentrale.wort`Übemappe von ${mappe.name}` : Zentrale.wort('Übemappe');
     }
     // ---------- Reiter ----------
     const REITER = ['blick', 'lektion', 'ueben', 'faden', 'gespraech'];
@@ -349,7 +349,7 @@ document.addEventListener('DOMContentLoaded', () => {
         angenommen: (id) => {
             const l = Lektion.blattDazu(mappe, id);
             lektionZeigen();
-            return `In der Mappe, bei der Lektion vom ${Lektion.tag(l.datum)}.${Zentrale.an ? '' : ' Speichere die Mappe dort noch.'}`;
+            return Zentrale.wort`In der Mappe, bei der Lektion vom ${Lektion.tag(l.datum)}.${Zentrale.an ? '' : ' Speichere die Mappe dort noch.'}`;
         },
     });
     // Ein Blatt aus dem Baukasten oder ein Eintrag aus der Bibliothek wartet auf seine Mappe: Leiste am unteren Rand, bis es abgelegt ist.
@@ -386,7 +386,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 blattZeigen(`«${w.titel}» liegt bei der Lektion vom ${Lektion.tag(lektion.datum)}.${nochSpeichern}`);
                 reiterZeigen('lektion');
             };
-            $('#blattText').textContent = `${was} «${w.titel}» ${wohin} legen?` + (da ? ' In dieser Mappe gibt es schon ein Blatt mit diesem Namen.' : '');
+            $('#blattText').textContent = `${was} «${w.titel}» ${wohin} legen?` + (da ? Zentrale.wort(' In dieser Mappe gibt es schon ein Blatt mit diesem Namen.') : '');
             if (w.material) { knopf('In den Auftrag', () => materialAblegen(true)); knopf('Nur zur Lektion', () => materialAblegen(false), 'btn ghost klein'); }
             if (da) knopf('Vorhandenes ersetzen', () => ablegen(da.id));
             if (!w.material) knopf(da ? 'Als neues Blatt' : 'Hier ablegen', () => ablegen(''), da ? 'btn ghost klein' : 'btn klein');
@@ -410,7 +410,7 @@ document.addEventListener('DOMContentLoaded', () => {
         $('#mappeInhalt').hidden = false;
         titelZeigen();
         $('#mappeName').value = mappe.name || '';
-        $('#mappeInfo').textContent = mappe.geaendert ? `${Zentrale.an ? 'Stand' : 'Datei'} vom ${tag(mappe.geaendert)}, ${uhr(mappe.geaendert)}` : 'Neue Mappe';
+        $('#mappeInfo').textContent = mappe.geaendert ? `${Zentrale.an ? 'Stand' : 'Datei'} vom ${tag(mappe.geaendert)}, ${uhr(mappe.geaendert)}` : Zentrale.wort('Neue Mappe');
         $('#blockTimer').hidden = true;
         $('#blockWuerfel').hidden = true;
         $('#blockZiele').hidden = true;
@@ -540,7 +540,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const teilen = Mappe.kannTeilen();
     // Macht aus einem Knopf «Mappe teilen» bzw. «Mappe speichern» (in der Leiste oben und bei der Lektion).
     function weitergebenKnopf(knopf) {
-        knopf.textContent = teilen ? '↗ Mappe teilen' : Zentrale.an ? '⬇ Als Datei' : '⬇ Mappe speichern';
+        knopf.textContent = teilen ? Zentrale.wort('↗ Mappe teilen') : Zentrale.an ? '⬇ Als Datei' : '⬇ Mappe speichern';
         knopf.addEventListener('click', () => {
             if (!mappe) return;
             const e = eintrag(), stand = inhalt(mappe);   // merken: Bis das Teilen fertig ist, kann eine andere Mappe offen sein

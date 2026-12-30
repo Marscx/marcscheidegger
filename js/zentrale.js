@@ -14,6 +14,20 @@ const Zentrale = (() => {
     const an = location.hash === '#zentrale' && window.parent !== window;
     if (an) document.documentElement.classList.add('in-zentrale');
 
+    // Auf Marcs SuS-Seite heisst die Mappe «Journal». Feste Texte der Seite gehen darum durch wort(). Als Vorlage geschrieben
+    // (wort`… ${titel} …`) bleiben eingesetzte Titel und Namen, wie sie sind.
+    const ERSATZ = [['Übemappe', 'Journal'], ['«In die Mappe»', '\u0001'], ['dieselbe Mappe', 'dasselbe Journal'], ['In die Mappe', 'Ins Journal'], ['in die Mappe', 'ins Journal'],
+        ['In der Mappe', 'Im Journal'], ['in der Mappe', 'im Journal'], ['aus der Mappe', 'aus dem Journal'], ['der Mappe', 'des Journals'], ['dieser Mappe', 'diesem Journal'], ['Die Mappe', 'Das Journal'],
+        ['die Mappe', 'das Journal'], ['grosse Mappen', 'grosse Journale'], ['Mappe', 'Journal'], ['\u0001', '«In die Mappe»']];   // der Knopf im Baukasten heisst wirklich so
+    const um = (t) => (an ? ERSATZ.reduce((x, [von, zu]) => x.split(von).join(zu), t) : t);
+    const wort = (t, ...werte) => (Array.isArray(t) ? t.reduce((aus, x, i) => aus + (i ? werte[i - 1] : '') + um(x), '') : um(t));
+    if (an) {   // Texte, die schon im HTML stehen. Hier ist noch kein Journal geöffnet.
+        const seite = document.querySelector('#mappeInhalt'), gang = document.createTreeWalker(seite, NodeFilter.SHOW_TEXT);
+        while (gang.nextNode()) gang.currentNode.data = um(gang.currentNode.data);
+        seite.querySelectorAll('[aria-label]').forEach((x) => x.setAttribute('aria-label', um(x.getAttribute('aria-label'))));
+        document.title = um(document.title);
+    }
+
     // s = { dazu(material, wohin): Eintrag aus der Bibliothek ablegen → Text, oeffnen(mappe), inhalt(): Text zum Vergleichen oder null, mappe(), gesichert(inhalt), fertigmachen(): letzte Eingaben übernehmen }
     function start(s) {
         if (!an) return;
@@ -70,7 +84,7 @@ const Zentrale = (() => {
         const ruf = setInterval(rufen, 400);
         rufen();
     }
-    return { an, start };
+    return { an, start, wort };
 })();
 
 // Rückfrage als eigenes Fenster → Promise (true = ja). confirm() ist in eingebetteten Seiten gesperrt.

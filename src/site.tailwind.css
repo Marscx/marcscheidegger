@@ -379,6 +379,15 @@
     .rueckfrage::backdrop { background: rgb(0 0 0 / .6); }
     .rueckfrage p { @apply mt-0 mb-5; }
     /* Eingebettet in Marcs SuS-Seite: nur die Mappe, ohne Rahmen der Website */
+    /* In Marcs SuS-Seite gelten deren Farben: Petrol mit Bernstein (intern.css im Projekt Bibliothek) */
+    .in-zentrale {
+        --color-night-950: #06343c; --color-night-900: #083f48; --color-night-800: #0b4b55; --color-night-700: #0f6b78; --color-night-600: #2f7884;
+        --color-night-400: #8cc3cc; --color-night-300: #b9d6db; --color-night-100: #e4f0f2;
+        --color-akzent-300: #f8d68a; --color-akzent-400: #f8c862; --color-akzent-500: #f4b942; --color-akzent-950: #0b1220;
+    }
+    .in-zentrale body { background-image: none; }
+    .in-zentrale :is(.btn, .btn:hover) { box-shadow: none; }
+    .in-zentrale .spinne .sus { fill: rgb(244 185 66 / .25); }
     .in-zentrale :is(.site-header, .site-footer, .hero, #mappeAlle, #mappeSchliessen) { display: none; }
     .in-zentrale #mappeInhalt { @apply pt-6; }
     .in-zentrale .mappe-leiste { @apply top-0; }

@@ -120,9 +120,9 @@ const Material = (() => {
                     weg.type = 'button';
                     weg.className = 'lk-chip';
                     weg.textContent = '✕';
-                    weg.setAttribute('aria-label', `${m.titel} aus der Mappe nehmen`);
+                    weg.setAttribute('aria-label', Zentrale.wort`${m.titel} aus der Mappe nehmen`);
                     weg.addEventListener('click', async () => {
-                        if (!await rueckfrage(`«${m.titel}» aus dieser Mappe nehmen?`, 'Herausnehmen')) return;
+                        if (!await rueckfrage(Zentrale.wort`«${m.titel}» aus dieser Mappe nehmen?`, 'Herausnehmen')) return;
                         mappe.tools.unterricht.repertoire = repertoire(mappe).filter((r) => r.id !== m.id);
                         aufraeumen(mappe);
                         zeigen(mappe, block);

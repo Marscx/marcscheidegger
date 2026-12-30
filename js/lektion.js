@@ -220,7 +220,7 @@ const Lektion = (() => {
                     ol.append(li);
                 });
                 rueckInhalt.append(ol);
-            } else rueckInhalt.append(el('p', 'mappe-hinweis', v ? 'Beim letzten Mal gab es keinen Auftrag.' : 'Das ist die erste Lektion in dieser Mappe.'));
+            } else rueckInhalt.append(el('p', 'mappe-hinweis', v ? 'Beim letzten Mal gab es keinen Auftrag.' : Zentrale.wort('Das ist die erste Lektion in dieser Mappe.')));
             const zeile = el('div', 'lk-frage');
             zeile.append(el('span', '', 'Geübt?'), einsVon('geuebt', 'Geübt?', GEUEBT, l.geuebt, (w) => { l.geuebt = w; beruehrt(l); }));
             rueckInhalt.append(zeile);
@@ -364,31 +364,31 @@ const Lektion = (() => {
             blattListe.textContent = '';
             hier.forEach((b) => {
                 const weg = chip('blatt-weg-' + b.id, '✕', null, () => { l.blaetter = l.blaetter.filter((x) => x !== b.id); beruehrt(l); alles(); });
-                weg.title = 'Aus dieser Lektion nehmen. Das Blatt bleibt in der Mappe.';
+                weg.title = Zentrale.wort('Aus dieser Lektion nehmen. Das Blatt bleibt in der Mappe.');
                 weg.setAttribute('aria-label', `${b.titel} aus dieser Lektion nehmen`);
                 blattListe.append(blattZeile(b, weg));
             });
             weitere.hidden = !rest.length;
-            weitereTitel.textContent = `Weitere Blätter in dieser Mappe (${rest.length})`;
+            weitereTitel.textContent = Zentrale.wort`Weitere Blätter in dieser Mappe (${rest.length})`;
             weitereListe.textContent = '';
             rest.forEach((b) => weitereListe.append(blattZeile(b,
                 chip('blatt-dazu-' + b.id, '＋ Zu dieser Lektion', null, () => { l.blaetter.push(b.id); beruehrt(l); alles(); }),
                 chip('blatt-loeschen-' + b.id, 'Löschen', null, async () => {
-                    if (!await rueckfrage(`«${b.titel}» ganz aus der Mappe löschen, samt Handschrift? Es verschwindet auch aus früheren Lektionen.`)) return;
+                    if (!await rueckfrage(Zentrale.wort`«${b.titel}» ganz aus der Mappe löschen, samt Handschrift? Es verschwindet auch aus früheren Lektionen.`)) return;
                     Blaetter.loeschen(mappe, b.id);
                     alles();
                 }))));
             const n = Blaetter.alle(mappe);
-            if (n > Blaetter.GROSS) blattMeldung.textContent = `Die Blätter in dieser Mappe brauchen ${Blaetter.groesse(n)}. Übe-Timer, Würfel und Landkarte können so grosse Mappen vielleicht nicht mehr im Browser behalten. Lösche, was du nicht mehr brauchst; am meisten Platz brauchen Ausschnitte aus PDFs.`;
-            else if (/^Die Blätter in dieser/.test(blattMeldung.textContent)) blattMeldung.textContent = '';
+            if (n > Blaetter.GROSS) blattMeldung.textContent = Zentrale.wort`Die Blätter in dieser Mappe brauchen ${Blaetter.groesse(n)}. Übe-Timer, Würfel und Landkarte können so grosse Mappen vielleicht nicht mehr im Browser behalten. Lösche, was du nicht mehr brauchst; am meisten Platz brauchen Ausschnitte aus PDFs.`;
+            else if (/^Die Blätter in dies/.test(blattMeldung.textContent)) blattMeldung.textContent = '';
         };
 
         // --- Einträge aus der Bibliothek (Daten und Links: material.js). Ohne solche bleibt der Abschnitt weg. ---
         const material = abschnitt('Aus der Bibliothek');
         const matListe = el('ol', 'ziele'), matChips = el('div', 'lk-chips'), matSuche = el('input', 'lk-suche'), matTreffer = el('div', 'lk-chips');
         matSuche.type = 'search';
-        matSuche.placeholder = 'In dieser Mappe suchen, z. B. ein Stück';
-        matSuche.setAttribute('aria-label', 'Stücke und Inhalte dieser Mappe suchen');
+        matSuche.placeholder = Zentrale.wort('In dieser Mappe suchen, z. B. ein Stück');
+        matSuche.setAttribute('aria-label', Zentrale.wort('Stücke und Inhalte in dieser Mappe suchen'));
         matSuche.addEventListener('input', () => matSucheZeigen());
         material.append(matListe, matChips, matSuche, matTreffer);
         const matDazu = (m) => chip('mat-dazu-' + m.id, '＋ ' + m.titel, null, () => { l.material.push(m.id); matSuche.value = ''; beruehrt(l); alles(); });
@@ -431,7 +431,7 @@ const Lektion = (() => {
         };
 
         // --- Auftrag = Übeplan ---
-        const auftrag = abschnitt('Auftrag bis zum nächsten Mal', 'Zwei bis vier Punkte genügen. Der Auftrag kommt auch als Übeplan in die Mappe.');
+        const auftrag = abschnitt('Auftrag bis zum nächsten Mal', Zentrale.wort('Zwei bis vier Punkte genügen. Der Auftrag kommt auch als Übeplan in die Mappe.'));
         auftrag.classList.add('auftrag');
         const zeilen = el('ol', 'plan-zeilen'), vorschlaege = el('div', 'lk-chips');
         auftrag.append(zeilen, vorschlaege);
@@ -488,7 +488,7 @@ const Lektion = (() => {
         };
 
         // --- Notiz ---
-        const notizen = abschnitt('Notiz', 'Die Mappe kann weitergegeben werden: keine internen Bemerkungen.');
+        const notizen = abschnitt('Notiz', Zentrale.wort('Die Mappe kann weitergegeben werden: keine internen Bemerkungen.'));
         const notiz = el('textarea');
         notiz.rows = 2;
         notiz.setAttribute('aria-label', 'Notiz zur Lektion');

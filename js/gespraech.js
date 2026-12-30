@@ -752,7 +752,7 @@ const Gespraech = (() => {
         box.append(kopf);
 
         if (!liste.length) {
-            box.append(el('p', 'mappe-hinweis', 'Noch kein Schülergespräch in dieser Mappe. Mit «Neues Gespräch» beginnst du eines. Füllt es am besten gemeinsam am iPad aus.'));
+            box.append(el('p', 'mappe-hinweis', Zentrale.wort('Noch kein Schülergespräch in dieser Mappe. Mit «Neues Gespräch» beginnst du eines. Füllt es am besten gemeinsam am iPad aus.')));
             return;
         }
         const g = liste[aktuell];
@@ -804,7 +804,7 @@ const Gespraech = (() => {
         const loeschen = el('button', 'btn ghost loeschen', 'Dieses Gespräch löschen');
         loeschen.type = 'button';
         loeschen.addEventListener('click', async () => {
-            if (!await rueckfrage(`Gespräch vom ${tag(g.datum)} aus der Mappe löschen?`)) return;
+            if (!await rueckfrage(Zentrale.wort`Gespräch vom ${tag(g.datum)} aus der Mappe löschen?`)) return;
             liste.splice(aktuell, 1);
             aktuell = Math.max(0, aktuell - 1);
             zeigen(mappe, box, zieleGeaendert);
