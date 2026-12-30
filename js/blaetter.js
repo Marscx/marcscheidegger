@@ -4,7 +4,8 @@
 // Arbeitsblätter in der Übemappe (Seite mappe.html)
 // =============================================================================
 // Blätter aus dem Arbeitsblatt-Baukasten (caged.marcscheidegger.ch) liegen im Teil "unterricht":
-//   blaetter: [ { id, geaendert, titel, ziel?, inhalt } ]
+//   blaetter: [ { id, geaendert, titel, ziel?, inhalt, zentral? } ]
+// zentral: Das Blatt liegt auf Marcs SuS-Seite, hier steht nur der Titel.
 // inhalt = die Blattdatei des Baukastens als Text (JSON), mit Handschrift und Ausschnitten.
 // Als Text, weil die vielen Zahlen der Handschrift die Mappe sonst unnötig aufblähen.
 // Eine Lektion merkt sich nur die Kennungen ihrer Blätter. So gibt es jedes Blatt nur einmal,

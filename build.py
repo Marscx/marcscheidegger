@@ -50,7 +50,7 @@ OUT = os.path.dirname(os.path.abspath(__file__))
 # Cache-Version: Browser merken sich CSS/JS lange. Wird diese Zahl erhöht, hängt an
 # den Links ein neues "?v=…" und alle Besucher laden die geänderte Datei neu.
 # → Nach jeder Änderung an site.css oder site.js um 1 erhöhen.
-V = 47
+V = 48
 
 # Hauptnavigation oben: (Datei, Beschriftung) – Reihenfolge = Reihenfolge im Menü
 NAV = [("index.html", "Home"), ("projekte.html", "Projekte"), ("chronologie.html", "Chronologie"),
@@ -1026,7 +1026,7 @@ SCHRITTE = [
      f"""Zu gut der Hälfte der Lernziele gibt es ein fertiges Blatt: «＋ Arbeitsblatt» öffnet es im <a href="{BAUKASTEN}">Baukasten</a> in einem neuen Tab. Dort passt du es an, etwa Tonart, Lage oder Grösse, oder nimmst weitere Module dazu: Griffbilder, Schlagmuster, Zupfmuster und TAB zeichnest du dort selber.""",
      "baukasten", "Arbeitsblatt-Baukasten: links die Module zum Zeichnen und Einstellen, rechts die Vorschau mit Griffbildern einer Kadenz"),
     ("Draufschreiben und in die Mappe legen",
-     """Mit «Schreiben» notierst du von Hand auf das Blatt, mit Stift, Finger oder Maus. «In die Mappe» legt es samt Handschrift zur Lektion. Hast du das Blatt ohne Mappe begonnen, wählst du sie dann aus. Lass den Tab mit der Mappe offen, bis sie gespeichert ist. In der nächsten Stunde arbeitet ihr am gleichen Blatt weiter.""",
+     """Mit «Schreiben» notierst du von Hand auf das Blatt, mit Stift, Finger oder Maus. «In die Mappe» legt es samt Handschrift zur Lektion. Hast du das Blatt ohne Mappe begonnen, geht es unter «Datei» mit «In eine Übemappe legen». Lass den Tab mit der Mappe offen, bis sie gespeichert ist. In der nächsten Stunde arbeitet ihr am gleichen Blatt weiter.""",
      "blatt", "Arbeitsblatt mit Griffbildern, ein Akkord ist von Hand rot eingekreist, unten die Leiste mit Stift und Farben"),
     ("Auftrag geben und speichern",
      """Zwei bis vier Punkte bis zum nächsten Mal genügen. Sie werden zum Übeplan. Mit «Mappe teilen» speicherst du die Datei oder schickst sie der Schülerin oder dem Schüler. Führst du das Journal auch in der Schulsoftware, kopiert «Für Eleno kopieren» die Lektion als fertigen Text.""",
@@ -1105,7 +1105,7 @@ anleitung = f"""        <!-- ===== SEITENKOPF: das Konzept ===== -->
                     <div class="card datei"><div class="body">
                         <h3>Blattdatei</h3>
                         <p>Ein einzelnes Arbeitsblatt, das sich weiterbearbeiten lässt, samt Handschrift und Ausschnitten. Du brauchst sie nur, wenn du ein Blatt ohne Mappe aufbewahren willst.</p>
-                        <p><b>Sichern:</b> im Baukasten unter «Mein Blatt», «Datei und Vorlagen».</p>
+                        <p><b>Sichern:</b> im Baukasten unter «Datei», «Exportieren».</p>
                         <p><b>Öffnen:</b> am gleichen Ort oder in einer Lektion mit «＋ Gesicherte Blattdatei».</p>
                     </div></div>
                     <div class="card datei"><div class="body">

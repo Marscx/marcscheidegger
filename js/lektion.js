@@ -351,10 +351,10 @@ const Lektion = (() => {
         blaetter.append(blattListe, blattChips, blattMeldung, weitere);
         const blattZeile = (b, ...knoepfe) => {
             const li = el('li', 'gz-zeile'), links = el('div'), rechts = el('div', 'gz-knoepfe');
-            links.append(el('span', 'ziel-name', b.titel), el('span', 'ziel-werte', `Stand ${tag(isoTag(new Date(b.geaendert)))} · ${Blaetter.groesse(b.inhalt.length)}`));
+            links.append(el('span', 'ziel-name', b.titel), el('span', 'ziel-werte', `Stand ${tag(isoTag(new Date(b.geaendert)))}${b.zentral ? '' : ` · ${Blaetter.groesse(b.inhalt.length)}`}`));
             const auf = chip('blatt-auf-' + b.id, 'Öffnen', null, () => Blaetter.oeffnen(mappe, b));
             auf.setAttribute('aria-label', 'Öffnen: ' + b.titel);
-            rechts.append(auf, ...knoepfe);
+            rechts.append(...(b.zentral ? [] : [auf]), ...knoepfe);
             li.append(links, rechts);
             return li;
         };
