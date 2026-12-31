@@ -793,7 +793,7 @@ TOOL_HISTORY = [
     ("Kadenz-Blatt", "https://caged.marcscheidegger.ch/kadenz.html", "Kadenzen in jeder Tonart, auch als MusicXML oder Playalong für iReal Pro"),
     ("Formen-Blatt", "https://caged.marcscheidegger.ch/formen.html", "CAGED-Formen, Powerchords, Barré-Akkorde und Fingersätze"),
     ("Lese-Blatt", "https://caged.marcscheidegger.ch/lesen.html", "Rhythmus-Kärtli, Übungszeilen und Noten-Wörter, jedes Mal neu"),
-    ("Gitarre nach Stufen", "https://caged.marcscheidegger.ch/stufen.html", "Themen der Stufen 1 bis 5 als Griffbild, TAB und Noten"),
+    ("Gitarre nach Stufen", "https://caged.marcscheidegger.ch/stufen.html", "Themen der Stufen 1 bis 4 als Griffbild, TAB und Noten"),
     ("Alle Arbeitsblätter", "https://caged.marcscheidegger.ch/blatt.html", "Liste der einzelnen fertigen Blätter"),
 ]
 
