@@ -50,7 +50,7 @@ OUT = os.path.dirname(os.path.abspath(__file__))
 # Cache-Version: Browser merken sich CSS/JS lange. Wird diese Zahl erhöht, hängt an
 # den Links ein neues "?v=…" und alle Besucher laden die geänderte Datei neu.
 # → Nach jeder Änderung an site.css oder site.js um 1 erhöhen.
-V = 50
+V = 51
 
 # Hauptnavigation oben: (Datei, Beschriftung) – Reihenfolge = Reihenfolge im Menü
 NAV = [("index.html", "Home"), ("projekte.html", "Projekte"), ("chronologie.html", "Chronologie"),
@@ -730,7 +730,7 @@ BAUKASTEN = "https://caged.marcscheidegger.ch/baukasten.html"
 TIMER = "https://uebetimer.marcscheidegger.ch/"
 WEG = [
     ("Lehrplan", "Lernlandkarte",
-     "Was man auf der Gitarre lernen kann: 155 Lernziele in fünf Stufen und neun Bereichen. Such dir aus, was dich interessiert oder was dein Stück braucht.",
+     "Was man auf der Gitarre lernen kann: 168 Lernziele in fünf Stufen und neun Bereichen. Such dir aus, was dich interessiert oder was dein Stück braucht.",
      [("Zum Lehrplan", LEHRPLAN)]),
     ("Arbeitsblatt", "Baukasten",
      "Griffbilder, Kadenzen, Skalen, Muster und Stücke zu einem eigenen Blatt zusammenstellen. Zum Drucken oder zum Draufschreiben am Tablet.",
@@ -940,7 +940,7 @@ home = f"""        <!-- ===== SEITENKOPF: grosses Bühnenfoto, Name, Kurzbeschre
 page("index.html", "Home", "Marc Scheidegger – Gitarrist und Sänger mit dem Julian von Flüe Trio, Mala Oreen und Boogiefox. Projekte, Chronologie und Übe-Tools.", home)
 
 # ---------------------------------------------------------------- Seite: Lernen
-KONZEPT = """Mein Unterricht ist ein Buffet, keine fixe Schule. Die Lernlandkarte zeigt, was man auf der Gitarre alles lernen kann: 155 Lernziele in fünf Stufen und neun Bereichen. Daraus wählen wir, was zu dir und deinem Stück passt."""
+KONZEPT = """Mein Unterricht ist ein Buffet, keine fixe Schule. Die Lernlandkarte zeigt, was man auf der Gitarre alles lernen kann: 168 Lernziele in fünf Stufen und neun Bereichen. Daraus wählen wir, was zu dir und deinem Stück passt."""
 
 lernen = f"""        <!-- ===== SEITENKOPF: Text links, Porträt rechts ===== -->
         <section class="hero small plain">
@@ -1008,7 +1008,7 @@ lernen = f"""        <!-- ===== SEITENKOPF: Text links, Porträt rechts ===== --
             </div>
         </section>
 """
-page("lernen.html", "Lernen", "Gitarre lernen mit Marc Scheidegger: Lehrplan mit 155 Lernzielen, Arbeitsblatt-Baukasten und Übe-Timer – kostenlos im Browser.", lernen)
+page("lernen.html", "Lernen", "Gitarre lernen mit Marc Scheidegger: Lehrplan mit 168 Lernzielen, Arbeitsblatt-Baukasten und Übe-Timer – kostenlos im Browser.", lernen)
 
 # ---------------------------------------------------------------- Seite: Anleitung («So funktioniert es»)
 # Unterrichtskonzept, eine Lektion in fünf Schritten, Weg für Lernende, Umgang mit den Dateien.
