@@ -50,7 +50,7 @@ OUT = os.path.dirname(os.path.abspath(__file__))
 # Cache-Version: Browser merken sich CSS/JS lange. Wird diese Zahl erhöht, hängt an
 # den Links ein neues "?v=…" und alle Besucher laden die geänderte Datei neu.
 # → Nach jeder Änderung an site.css oder site.js um 1 erhöhen.
-V = 53
+V = 54
 
 # Hauptnavigation oben: (Datei, Beschriftung) – Reihenfolge = Reihenfolge im Menü
 NAV = [("index.html", "Home"), ("projekte.html", "Projekte"), ("chronologie.html", "Chronologie"),
@@ -1023,7 +1023,7 @@ SCHRITTE = [
      f"""Tippe auf «＋ Lektion von heute beginnen» und wähle, woran ihr heute arbeitet. Alle Lernziele mit Beschreibung stehen auf der <a href="{LEHRPLAN}">Lernlandkarte</a>. Der Stand hat nur drei Stufen: neu, dran, sitzt.""",
      "lehrplan", "Lernlandkarte: Tabelle mit neun Bereichen und vier Stufen, in jedem Feld die Anzahl Lernziele"),
     ("Arbeitsblatt dazunehmen",
-     f"""Zu gut der Hälfte der Lernziele gibt es ein fertiges Blatt: «＋ Arbeitsblatt» öffnet es im <a href="{BAUKASTEN}">Baukasten</a> in einem neuen Tab. Dort passt du es an, etwa Tonart, Lage oder Grösse, oder nimmst weitere Module dazu: Griffbilder, Schlagmuster, Zupfmuster und TAB zeichnest du dort selber.""",
+     f"""Zu rund zwei Dritteln der Lernziele gibt es ein fertiges Blatt: «＋ Arbeitsblatt» öffnet es im <a href="{BAUKASTEN}">Baukasten</a> in einem neuen Tab. Dort passt du es an, etwa Tonart, Lage oder Grösse, oder nimmst weitere Module dazu: Griffbilder, Schlagmuster, Zupfmuster und TAB zeichnest du dort selber.""",
      "baukasten", "Arbeitsblatt-Baukasten: links die Module zum Zeichnen und Einstellen, rechts die Vorschau mit Griffbildern einer Kadenz"),
     ("Draufschreiben und in die Mappe legen",
      """Mit «Schreiben» notierst du von Hand auf das Blatt, mit Stift, Finger oder Maus. «In die Mappe» legt es samt Handschrift zur Lektion. Hast du das Blatt ohne Mappe begonnen, geht es unter «Datei» mit «In eine Übemappe legen». Lass den Tab mit der Mappe offen, bis sie gespeichert ist. In der nächsten Stunde arbeitet ihr am gleichen Blatt weiter.""",
