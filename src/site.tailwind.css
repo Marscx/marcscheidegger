@@ -571,7 +571,7 @@
     .gz-stand { @apply px-3 py-1 text-sm text-night-300 ring-1 ring-white/20 ring-inset; }
     .gz-stand.dran { background: #f2b01e; color: #0b1220; }
     .gz-stand.sitzt { background: #24803a; color: #fff; }
-    .gz-karte { @apply mt-4 mb-6 grid max-w-2xl scroll-mt-24 items-center gap-1; grid-template-columns: minmax(7.5rem, 1.6fr) repeat(5, minmax(0, 1fr)); }
+    .gz-karte { @apply mt-4 mb-6 grid max-w-2xl scroll-mt-24 items-center gap-1; grid-template-columns: minmax(7.5rem, 1.6fr) repeat(6, minmax(0, 1fr)); }
     .gz-stufe { @apply text-center text-sm font-semibold text-night-300; }
     .gz-bereich { @apply text-sm text-night-100; }
     .gz-knopf { @apply min-h-11 cursor-pointer border border-white/20 bg-white/5 px-1 text-sm text-white; }

@@ -82,7 +82,7 @@ const Faden = (() => {
         }
         // Stufe, auf der jemand in einem Bereich steht. Ohne Einträge dort: die häufigste Stufe der übrigen Ziele.
         const markiert = LERNZIELE.LISTE.filter((z) => st[z.id]);
-        const haeufig = [1, 2, 3, 4, 5].map((s) => [s, markiert.filter((z) => z.stufe === s).length]).sort((a, b) => b[1] - a[1])[0][0];
+        const haeufig = LERNZIELE.STUFEN.map((x) => x.nr).map((s) => [s, markiert.filter((z) => z.stufe === s).length]).sort((a, b) => b[1] - a[1])[0][0];
         const naechstes = (nr) => {
             const stufe = Math.max(0, ...markiert.filter((z) => z.bereich === nr).map((z) => z.stufe)) || haeufig;
             return LERNZIELE.finden({ bereich: nr }).find((z) => z.stufe >= stufe && neu(z) && !aus.has(z.id));
