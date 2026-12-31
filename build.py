@@ -50,7 +50,7 @@ OUT = os.path.dirname(os.path.abspath(__file__))
 # Cache-Version: Browser merken sich CSS/JS lange. Wird diese Zahl erhöht, hängt an
 # den Links ein neues "?v=…" und alle Besucher laden die geänderte Datei neu.
 # → Nach jeder Änderung an site.css oder site.js um 1 erhöhen.
-V = 52
+V = 53
 
 # Hauptnavigation oben: (Datei, Beschriftung) – Reihenfolge = Reihenfolge im Menü
 NAV = [("index.html", "Home"), ("projekte.html", "Projekte"), ("chronologie.html", "Chronologie"),
@@ -793,7 +793,7 @@ TOOL_HISTORY = [
     ("Kadenz-Blatt", "https://caged.marcscheidegger.ch/kadenz.html", "Kadenzen in jeder Tonart, auch als MusicXML oder Playalong für iReal Pro"),
     ("Formen-Blatt", "https://caged.marcscheidegger.ch/formen.html", "CAGED-Formen, Powerchords, Barré-Akkorde und Fingersätze"),
     ("Lese-Blatt", "https://caged.marcscheidegger.ch/lesen.html", "Rhythmus-Kärtli, Übungszeilen und Noten-Wörter, jedes Mal neu"),
-    ("Gitarre nach Stufen", "https://caged.marcscheidegger.ch/stufen.html", "Themen der Stufen 1 bis 4 als Griffbild, TAB und Noten"),
+    ("Gitarre nach Stufen", "https://caged.marcscheidegger.ch/stufen.html", "Themen der Stufen 1 bis 5 als Griffbild, TAB und Noten"),
     ("Alle Arbeitsblätter", "https://caged.marcscheidegger.ch/blatt.html", "Liste der einzelnen fertigen Blätter"),
 ]
 
