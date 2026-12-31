@@ -730,7 +730,7 @@ BAUKASTEN = "https://caged.marcscheidegger.ch/baukasten.html"
 TIMER = "https://uebetimer.marcscheidegger.ch/"
 WEG = [
     ("Lehrplan", "Lernlandkarte",
-     "Was man auf der Gitarre lernen kann: 169 Lernziele in sechs Stufen und neun Bereichen. Such dir aus, was dich interessiert oder was dein Stück braucht.",
+     "Was man auf der Gitarre lernen kann: 127 Lernziele in vier Stufen und neun Bereichen. Such dir aus, was dich interessiert oder was dein Stück braucht.",
      [("Zum Lehrplan", LEHRPLAN)]),
     ("Arbeitsblatt", "Baukasten",
      "Griffbilder, Kadenzen, Skalen, Muster und Stücke zu einem eigenen Blatt zusammenstellen. Zum Drucken oder zum Draufschreiben am Tablet.",
@@ -940,7 +940,7 @@ home = f"""        <!-- ===== SEITENKOPF: grosses Bühnenfoto, Name, Kurzbeschre
 page("index.html", "Home", "Marc Scheidegger – Gitarrist und Sänger mit dem Julian von Flüe Trio, Mala Oreen und Boogiefox. Projekte, Chronologie und Übe-Tools.", home)
 
 # ---------------------------------------------------------------- Seite: Lernen
-KONZEPT = """Mein Unterricht ist ein Buffet, keine fixe Schule. Die Lernlandkarte zeigt, was man auf der Gitarre alles lernen kann: 169 Lernziele in sechs Stufen und neun Bereichen. Daraus wählen wir, was zu dir und deinem Stück passt."""
+KONZEPT = """Mein Unterricht ist ein Buffet, keine fixe Schule. Die Lernlandkarte zeigt, was man auf der Gitarre alles lernen kann: 127 Lernziele in vier Stufen und neun Bereichen. Daraus wählen wir, was zu dir und deinem Stück passt."""
 
 lernen = f"""        <!-- ===== SEITENKOPF: Text links, Porträt rechts ===== -->
         <section class="hero small plain">
@@ -1008,7 +1008,7 @@ lernen = f"""        <!-- ===== SEITENKOPF: Text links, Porträt rechts ===== --
             </div>
         </section>
 """
-page("lernen.html", "Lernen", "Gitarre lernen mit Marc Scheidegger: Lehrplan mit 169 Lernzielen, Arbeitsblatt-Baukasten und Übe-Timer – kostenlos im Browser.", lernen)
+page("lernen.html", "Lernen", "Gitarre lernen mit Marc Scheidegger: Lehrplan mit 127 Lernzielen, Arbeitsblatt-Baukasten und Übe-Timer – kostenlos im Browser.", lernen)
 
 # ---------------------------------------------------------------- Seite: Anleitung («So funktioniert es»)
 # Unterrichtskonzept, eine Lektion in fünf Schritten, Weg für Lernende, Umgang mit den Dateien.
@@ -1021,7 +1021,7 @@ SCHRITTE = [
      "faden", "Übemappe, Reiter «Auf einen Blick»: Karten mit Auftrag, was dran ist und was liegen geblieben ist"),
     ("Lernziel wählen",
      f"""Tippe auf «＋ Lektion von heute beginnen» und wähle, woran ihr heute arbeitet. Alle Lernziele mit Beschreibung stehen auf der <a href="{LEHRPLAN}">Lernlandkarte</a>. Der Stand hat nur drei Stufen: neu, dran, sitzt.""",
-     "lehrplan", "Lernlandkarte: Tabelle mit neun Bereichen und sechs Stufen, in jedem Feld die Anzahl Lernziele"),
+     "lehrplan", "Lernlandkarte: Tabelle mit neun Bereichen und vier Stufen, in jedem Feld die Anzahl Lernziele"),
     ("Arbeitsblatt dazunehmen",
      f"""Zu gut der Hälfte der Lernziele gibt es ein fertiges Blatt: «＋ Arbeitsblatt» öffnet es im <a href="{BAUKASTEN}">Baukasten</a> in einem neuen Tab. Dort passt du es an, etwa Tonart, Lage oder Grösse, oder nimmst weitere Module dazu: Griffbilder, Schlagmuster, Zupfmuster und TAB zeichnest du dort selber.""",
      "baukasten", "Arbeitsblatt-Baukasten: links die Module zum Zeichnen und Einstellen, rechts die Vorschau mit Griffbildern einer Kadenz"),

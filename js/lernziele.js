@@ -18,9 +18,7 @@ var LERNZIELE = (function () {
         { nr: 1, name: "Einstieg", ziel: "Ich begleite einfache Songs mit offenen Akkorden und spiele erste Riffs und Solos." },
         { nr: 2, name: "Grundstufe", ziel: "Ich begleite Songs sauber und spiele erste Melodien, Riffs und Solos." },
         { nr: 3, name: "Aufbaustufe", ziel: "Ich spiele in der Band und an der Jamsession mit und greife erste Barréakkorde." },
-        { nr: 4, name: "Mittelstufe", ziel: "Ich finde mich auf dem ganzen Griffbrett zurecht und gestalte Songs selbst." },
-        { nr: 5, name: "Oberstufe", ziel: "Ich erarbeite zu einem Leadsheet eigene Parts und Solos." },
-        { nr: 6, name: "Vertiefung", ziel: "Ich spiele frei in Jazz, Rock und Pop." }
+        { nr: 4, name: "Mittelstufe", ziel: "Ich finde mich auf dem ganzen Griffbrett zurecht und gestalte Songs selbst." }
     ];
     var BEREICHE = [
         { nr: 1, name: "Akkorde und Harmonie" }, { nr: 2, name: "Skalen, Lagen und Griffbrett" }, { nr: 3, name: "Improvisation und Arpeggios" },
@@ -28,7 +26,9 @@ var LERNZIELE = (function () {
         { nr: 7, name: "Gehör und Lesen" }, { nr: 8, name: "Sound, Stil und Band" }, { nr: 9, name: "Eigenes Gestalten und Üben" }
     ];
     var TIMER = "https://uebetimer.marcscheidegger.ch/";
-    var LISTE = [
+    // Alle Ziele. Gezeigt werden nur die Stufen 1 bis 4. Danach wählen die SuS selbst eine Richtung (kurzer Ausblick in landkarte.html).
+    // Die Ziele mit Stufe 5 und 6 bleiben hier stehen: Einen alten Link oder Eintrag in einer Mappe findet ziel() weiterhin.
+    var ALLE = [
         // ---------- Stufe 1 ----------
         ["mini-akkorde", 1, 1, "Mini-Akkorde", "mit Mini-Akkorden auf den drei hohen Saiten erste Songs begleiten", "mini"],
         ["ukulele-akkorde", 1, 1, "Ukulele-Akkorde auf der Gitarre", "Ukulele-Akkorde auf den vier hohen Saiten der Gitarre spielen", "ukegriffe"],
@@ -160,7 +160,7 @@ var LERNZIELE = (function () {
         ["note-for-note", 4, 8, "Mit Arrangements arbeiten", "mich in Arrangements und Note-for-Note-Ausgaben selbständig zurechtfinden"],
         ["gestalten", 4, 9, "Musikalisch gestalten", "ein Stück mit Dynamik, Artikulation und Klangfarbe selber gestalten"],
         ["sich-aufnehmen", 4, 9, "Mich aufnehmen", "mich mit dem Handy oder einer DAW aufnehmen und mein Spiel beurteilen"],
-        // ---------- Stufe 5 ----------
+        // ---------- Stufe 5 (ausgeblendet) ----------
         ["shell-voicings", 5, 1, "3/7-Akkorde (Shell Voicings)", "3/7-Akkorde (Shell Voicings) spielen", "shell"],
         ["voicings-drop3", 5, 1, "Drop-3-Voicings", "Drop-3-Voicings (m7, 7, maj7, m7b5) mit Umkehrungen spielen", "drop3"],
         ["akkorde-dim-aug", 5, 1, "Verminderte und übermässige Akkorde", "verminderte und übermässige Akkorde spielen", "dimaug"],
@@ -192,7 +192,7 @@ var LERNZIELE = (function () {
         ["jam-standards", 5, 8, "Jamsession: Standards", "an der Jamsession Standards und Jam-Stücke nach Leadsheet spontan begleiten und solieren und auf die Mitspielenden reagieren"],
         ["song-schreiben", 5, 9, "Song schreiben", "einen Song schreiben oder arrangieren", "folge | linien"],
         ["aufnehmen-mischen", 5, 9, "Aufnehmen und mischen", "einen Gitarrenpart aufnehmen und mischen (DAW)"],
-        // ---------- Stufe 6 ----------
+        // ---------- Stufe 6 (ausgeblendet) ----------
         ["voicings-drop2", 6, 1, "Drop-2-Voicings", "Drop-2-Voicings (m7, 7, maj7, m7b5) mit Umkehrungen spielen"],
         ["noten-lage7", 6, 2, "Noten in der VII. Lage", "in der VII. Lage Noten lesen (Umfang E–e'')", "lage2&lage=7"],
         ["drei-noten-pro-saite", 6, 2, "3 Noten pro Saite", "Tonleitern mit 3 Noten pro Saite in allen 7 Fingersätzen spielen"],
@@ -205,9 +205,10 @@ var LERNZIELE = (function () {
         ["jam-leiten", 6, 8, "Jamsession oder Band leiten", "eine Jamsession oder Band leiten: Stücke ansagen, Form und Solos einteilen, Zeichen geben"],
         ["band-arrangieren", 6, 9, "Für Band schreiben", "eigene Stücke und Arrangements für eine Band schreiben und leiten"]
     ].map(function (x) { return { id: x[0], stufe: x[1], bereich: x[2], name: x[3], text: x[4], blatt: x[5] || "" }; });
+    var LISTE = ALLE.filter(function (z) { return z.stufe <= STUFEN.length; });   // was Karte, Auswahl, Sammelbuch und Würfel zeigen
     var ALT = {};   // frühere Kennungen: { "alte-kennung": "neue-kennung" }
 
-    function ziel(id) { id = ALT[id] || id; return LISTE.filter(function (z) { return z.id === id; })[0] || null; }
+    function ziel(id) { id = ALT[id] || id; return ALLE.filter(function (z) { return z.id === id; })[0] || null; }
     // Link zum Arbeitsblatt eines Ziels, "" = keines
     function link(z) {
         if (!z.blatt || /^(https:|blatt\.html)/.test(z.blatt)) return z.blatt;
@@ -249,7 +250,7 @@ var LERNZIELE = (function () {
     }
     // Alle Ziele mit diesem Stand, das neuste zuerst
     function mitStand(st, stand) {
-        return LISTE.filter(function (z) { return st[z.id] && st[z.id].stand === stand; }).sort(function (a, b) { return String(st[b.id].seit).localeCompare(String(st[a.id].seit)); });
+        return ALLE.filter(function (z) { return st[z.id] && st[z.id].stand === stand; }).sort(function (a, b) { return String(st[b.id].seit).localeCompare(String(st[a.id].seit)); });
     }
     return { STAENDE: STAENDE, leererTeil: leererTeil, staende: staende, setzen: setzen, zaehlen: zaehlen, mitStand: mitStand, STUFEN: STUFEN, BEREICHE: BEREICHE, LISTE: LISTE, ALT: ALT, ziel: ziel, link: link, finden: finden };
 })();
